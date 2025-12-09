@@ -5,14 +5,14 @@ import {
   Grid,
   Typography,
   Paper,
-  Button,
-  useTheme,
   Stack,
-  Avatar,
+  useTheme,
+  ButtonBase,
 } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
 /**
- * Dashboard with responsive Stat Cards
+ * Dashboard with responsive, clickable Stat Cards
  */
 
 const stats = [
@@ -21,21 +21,21 @@ const stats = [
     label: "All Business",
     value: "501",
     icon: "/assets/icons/business.svg",
-    valueColor: undefined,
+    route: "/all-business",
   },
   {
     id: "pending",
     label: "Pending Registration",
     value: "01",
     icon: "/assets/icons/pending.svg",
-    valueColor: undefined,
+    route: "/all-business?filter=pending",
   },
   {
     id: "due",
-    label: "Due payments",
+    label: "Due Payments",
     value: "01",
     icon: "/assets/icons/payment.svg",
-    valueColor: undefined,
+    route: "/notification-center",
   },
   {
     id: "profit",
@@ -43,63 +43,85 @@ const stats = [
     value: "$500",
     icon: "/assets/icons/profit.svg",
     valueColor: "#17A34A",
+    route: "/reports",
   },
 ];
 
 function StatCard({ stat }) {
   const theme = useTheme();
+  const navigate = useNavigate();
 
   return (
-    <Paper
-      elevation={0}
+    <ButtonBase
+      onClick={() => navigate(stat.route)}
       sx={{
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: 2,
-        border: "1px solid rgba(14, 30, 37, 0.06)",
-        minHeight: { xs: 80, sm: 96 },
         width: "100%",
-        display: "flex",
-        alignItems: "center",
-        backgroundColor: "rgba(255,255,255,0.98)",
+        textAlign: "left",
+        borderRadius: 2,
+        display: "block",
       }}
+      disableRipple
     >
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: 1 }}>
-        <Box
-          sx={{
-            width: 48,
-            height: 48,
-            borderRadius: "12px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: theme.palette.background.default,
-            border: "1px solid rgba(14,30,37,0.03)",
-          }}
-        >
-          <img
-            src={stat.icon}
-            alt={stat.label}
-            style={{ width: 26, height: 26, objectFit: "contain" }}
-          />
-        </Box>
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, sm: 2.5 },
+          borderRadius: 2,
+          border: "1px solid rgba(14, 30, 37, 0.06)",
+          minHeight: { xs: 80, sm: 96 },
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          transition: "all 0.2s ease",
+          cursor: "pointer",
 
-        <Box>
-          <Typography variant="subtitle2" color="text.secondary">
-            {stat.label}
-          </Typography>
-          <Typography
-            variant="h5"
-            fontWeight="700"
+          "&:hover": {
+            borderColor: "#0C2548",
+            backgroundColor: "rgba(12,37,72,0.04)",
+            transform: "translateY(-2px)",
+          },
+        }}
+      >
+        <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: 1 }}>
+          <Box
             sx={{
-              color: stat.valueColor ? stat.valueColor : theme.palette.text.primary,
-              mt: 0.5,
+              width: 48,
+              height: 48,
+              borderRadius: "12px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: theme.palette.background.default,
+              border: "1px solid rgba(14,30,37,0.03)",
             }}
           >
-            {stat.value}
-          </Typography>
-        </Box>
-      </Stack>
-    </Paper>
+            <img
+              src={stat.icon}
+              alt={stat.label}
+              style={{ width: 26, height: 26, objectFit: "contain" }}
+            />
+          </Box>
+
+          <Box>
+            <Typography variant="subtitle2" color="text.secondary">
+              {stat.label}
+            </Typography>
+            <Typography
+              variant="h5"
+              fontWeight="700"
+              sx={{
+                color: stat.valueColor
+                  ? stat.valueColor
+                  : theme.palette.text.primary,
+                mt: 0.5,
+              }}
+            >
+              {stat.value}
+            </Typography>
+          </Box>
+        </Stack>
+      </Paper>
+    </ButtonBase>
   );
 }
 
@@ -116,7 +138,6 @@ export default function Dashboard() {
         const rl = await import("react-leaflet");
         const L = await import("leaflet");
         if (!mounted) return;
-
         setMapComponents({ ...rl, L });
         setMapLoaded(true);
       } catch (err) {
@@ -136,26 +157,28 @@ export default function Dashboard() {
   return (
     <Box>
       {/* Top row — Title */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 3,
+        }}
+      >
         <Typography variant="h5" fontWeight="700">
           Welcome Super
         </Typography>
       </Box>
 
-      {/* 🔥 Responsive Stat Cards */}
-      <Grid
-        container
-        spacing={{ xs: 2, sm: 3, md: 4, lg: 5 }}
-        sx={{ mb: 3 }}
-      >
+      {/* 🔥 Responsive & Clickable Stat Cards */}
+      <Grid container spacing={{ xs: 2, sm: 3, md: 4, lg: 5 }} sx={{ mb: 3 }}>
         {stats.map((s) => (
           <Grid
             item
             key={s.id}
-            xs={12}     // 1 per row (mobile)
-            sm={6}      // 2 per row (tablet)
-            md={3}      // 4 per row (desktop)
-            lg={3}      // 4 per row (large desktop)
+            xs={12}
+            sm={6}
+            md={3}
             display="flex"
           >
             <StatCard stat={s} />
@@ -163,7 +186,7 @@ export default function Dashboard() {
         ))}
       </Grid>
 
-      {/* Map area */}
+      {/* Map Area */}
       <Paper
         elevation={0}
         sx={{
@@ -201,9 +224,6 @@ export default function Dashboard() {
   );
 }
 
-/**
- * MapPlaceholderWithLeaflet
- */
 function MapPlaceholderWithLeaflet({ mapComponents, center, zoom }) {
   const { MapContainer, TileLayer, Marker, Popup } = mapComponents;
 

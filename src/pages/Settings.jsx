@@ -25,7 +25,25 @@ import NumbersIcon from "@mui/icons-material/Numbers";
 import PaymentsIcon from "@mui/icons-material/Payments";
 
 export default function Settings() {
-  const [tab, setTab] = useState("super-admin"); // Default Tab
+  const [tab, setTab] = useState("super-admin");
+
+  // MOCK PAYMENT GATEWAYS
+  const [gateways, setGateways] = useState([
+    {
+      id: 1,
+      name: "Stripe",
+      publicKey: "pk_test_123",
+      secretKey: "sk_test_456",
+    },
+    {
+      id: 2,
+      name: "PayPal",
+      clientId: "paypal_client_111",
+      secretKey: "paypal_secret_222",
+    },
+  ]);
+
+  const [editingGateway, setEditingGateway] = useState(null);
 
   return (
     <Box sx={{ p: 2, height: "100%", overflowY: "auto" }}>
@@ -71,8 +89,7 @@ export default function Settings() {
                 fontWeight: 600,
                 p: 2,
                 borderRadius: 0,
-                backgroundColor:
-                  tab === item.id ? "#0C2548" : "transparent",
+                backgroundColor: tab === item.id ? "#0C2548" : "transparent",
                 color: tab === item.id ? "#fff" : "#000",
               }}
             >
@@ -83,12 +100,11 @@ export default function Settings() {
 
         {/* RIGHT CONTENT */}
         <Box sx={{ flexGrow: 1, p: 3 }}>
-          {/* ░░░ SUPER ADMIN SETTINGS TAB ░░░ */}
+          {/* SUPER ADMIN SETTINGS TAB */}
           {tab === "super-admin" && (
             <Box>
               <Stack spacing={3}>
                 <Stack direction="row" spacing={3}>
-                  {/* Business Name */}
                   <TextField
                     label="Business Name"
                     fullWidth
@@ -101,7 +117,6 @@ export default function Settings() {
                     }}
                   />
 
-                  {/* Email */}
                   <TextField
                     label="Email"
                     fullWidth
@@ -114,7 +129,6 @@ export default function Settings() {
                     }}
                   />
 
-                  {/* Currency */}
                   <FormControl fullWidth>
                     <Typography variant="caption">Currency:</Typography>
                     <Select defaultValue="usd" size="small">
@@ -124,7 +138,6 @@ export default function Settings() {
                   </FormControl>
                 </Stack>
 
-                {/* Row 2 */}
                 <Stack direction="row" spacing={3}>
                   <TextField
                     label="Landmark"
@@ -163,7 +176,6 @@ export default function Settings() {
                   />
                 </Stack>
 
-                {/* Row 3 */}
                 <Stack direction="row" spacing={3}>
                   <TextField
                     label="City"
@@ -202,7 +214,6 @@ export default function Settings() {
                   />
                 </Stack>
 
-                {/* Toggle */}
                 <FormControlLabel
                   control={<Checkbox />}
                   label="Enable business based username"
@@ -216,11 +227,10 @@ export default function Settings() {
             </Box>
           )}
 
-          {/* ░░░ EMAIL / SMTP TAB ░░░ */}
+          {/* EMAIL / SMTP TAB */}
           {tab === "email" && (
             <Box>
               <Stack spacing={3}>
-                {/* First Row */}
                 <Stack direction="row" spacing={3}>
                   <FormControl fullWidth>
                     <Typography variant="caption">Mail Driver</Typography>
@@ -234,24 +244,16 @@ export default function Settings() {
                   <TextField label="Port" fullWidth />
                 </Stack>
 
-                {/* Second Row */}
                 <Stack direction="row" spacing={3}>
                   <TextField label="Username" fullWidth />
                   <TextField label="Password" fullWidth />
                   <TextField label="Encryption (tls / ssl)" fullWidth />
                 </Stack>
 
-                {/* From Section */}
                 <Stack direction="row" spacing={3}>
                   <TextField label="From Address" fullWidth />
                   <TextField label="From Name" fullWidth />
                 </Stack>
-
-                {/* Checkboxes */}
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Allow businesses to use Superadmin email configuration"
-                />
 
                 <FormControlLabel
                   control={<Checkbox />}
@@ -270,7 +272,6 @@ export default function Settings() {
                   label="Enable welcome email to new business"
                 />
 
-                {/* Template */}
                 <Typography variant="subtitle2" sx={{ mt: 2 }}>
                   Welcome Email Template:
                 </Typography>
@@ -284,77 +285,170 @@ export default function Settings() {
             </Box>
           )}
 
-          {/* ░░░ PAYMENT GATEWAY TAB ░░░ */}
+          {/* PAYMENT TAB (FINAL UPDATED WITH ADD BUTTON) */}
           {tab === "payment" && (
             <Box>
-              <Stack spacing={3}>
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Enable Offline Payment"
-                />
-
-                <TextField
-                  label="Offline payment details"
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <PaymentsIcon />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-
-                <Divider sx={{ my: 2 }} />
-
-                {/* STRIPE */}
-                <Typography variant="h6" fontWeight={700} color="#0C2548">
-                  Stripe
+              {/* TOP BAR WITH ADD BUTTON */}
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                sx={{ mb: 3 }}
+              >
+                <Typography variant="h6" fontWeight={700}>
+                  Payment Gateways
                 </Typography>
 
-                <Stack direction="row" spacing={3}>
-                  <TextField label="Stripe Public Key" fullWidth />
-                  <TextField label="Stripe Secret Key" fullWidth />
-                </Stack>
-
-                <Divider sx={{ my: 2 }} />
-
-                {/* PAYPAL */}
-                <Typography variant="h6" fontWeight={700} color="#0C2548">
-                  PayPal
-                </Typography>
-
-                <Stack direction="row" spacing={3}>
-                  <TextField label="PayPal Client ID" fullWidth />
-                  <TextField label="PayPal Secret Key" fullWidth />
-                </Stack>
-
-                <Divider sx={{ my: 2 }} />
-
-                {/* RAZORPAY */}
-                <Typography variant="h6" fontWeight={700} color="#0C2548">
-                  Razorpay
-                </Typography>
-
-                <Stack direction="row" spacing={3}>
-                  <TextField label="Key ID" fullWidth />
-                  <TextField label="Key Secret" fullWidth />
-                </Stack>
-
-                <Divider sx={{ my: 2 }} />
-
-                {/* UPDATE BUTTON */}
                 <Button
                   variant="contained"
-                  sx={{
-                    backgroundColor: "#0C2548",
-                    width: 120,
-                    textTransform: "none",
-                  }}
+                  sx={{ backgroundColor: "#0C2548", textTransform: "none" }}
+                  onClick={() =>
+                    setEditingGateway({
+                      name: "",
+                      publicKey: "",
+                      clientId: "",
+                      secretKey: "",
+                    })
+                  }
                 >
-                  Update
+                  + Add Gateway
                 </Button>
               </Stack>
+
+              {/* EXISTING GATEWAYS LIST */}
+              <Stack spacing={2} sx={{ mb: 4 }}>
+                {gateways.map((gw) => (
+                  <Paper
+                    key={gw.id}
+                    elevation={0}
+                    sx={{
+                      p: 2,
+                      borderRadius: 2,
+                      border: "1px solid #E2E8F0",
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="center"
+                    >
+                      <Stack>
+                        <Typography variant="subtitle1" fontWeight={700}>
+                          {gw.name}
+                        </Typography>
+
+                        <Typography variant="body2" color="text.secondary">
+                          {gw.publicKey || gw.clientId ? "Configured" : "Not Configured"}
+                        </Typography>
+                      </Stack>
+
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => setEditingGateway(gw)}
+                        sx={{ textTransform: "none" }}
+                      >
+                        Edit
+                      </Button>
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+
+              {/* ADD / EDIT FORM */}
+              {editingGateway && (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    borderRadius: 2,
+                    border: "1px solid #E2E8F0",
+                  }}
+                >
+                  <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
+                    {editingGateway?.id
+                      ? `Update ${editingGateway.name}`
+                      : "Add Payment Gateway"}
+                  </Typography>
+
+                  <Stack spacing={3}>
+                    <TextField
+                      label="Gateway Name"
+                      fullWidth
+                      value={editingGateway?.name || ""}
+                      onChange={(e) =>
+                        setEditingGateway({
+                          ...editingGateway,
+                          name: e.target.value,
+                        })
+                      }
+                    />
+
+                    <TextField
+                      label="Public / Client Key"
+                      fullWidth
+                      value={
+                        editingGateway?.publicKey ||
+                        editingGateway?.clientId ||
+                        ""
+                      }
+                      onChange={(e) =>
+                        setEditingGateway({
+                          ...editingGateway,
+                          publicKey: e.target.value,
+                          clientId: e.target.value,
+                        })
+                      }
+                    />
+
+                    <TextField
+                      label="Secret Key"
+                      fullWidth
+                      value={editingGateway?.secretKey || ""}
+                      onChange={(e) =>
+                        setEditingGateway({
+                          ...editingGateway,
+                          secretKey: e.target.value,
+                        })
+                      }
+                    />
+
+                    <Button
+                      variant="contained"
+                      sx={{
+                        backgroundColor: "#0C2548",
+                        width: 150,
+                        textTransform: "none",
+                      }}
+                      onClick={() => {
+                        if (editingGateway?.id) {
+                          // UPDATE EXISTING
+                          setGateways((prev) =>
+                            prev.map((g) =>
+                              g.id === editingGateway.id
+                                ? editingGateway
+                                : g
+                            )
+                          );
+                        } else {
+                          // ADD NEW
+                          setGateways((prev) => [
+                            ...prev,
+                            {
+                              ...editingGateway,
+                              id: prev.length + 1,
+                            },
+                          ]);
+                        }
+
+                        setEditingGateway(null);
+                      }}
+                    >
+                      {editingGateway?.id ? "Update" : "Add Gateway"}
+                    </Button>
+                  </Stack>
+                </Paper>
+              )}
             </Box>
           )}
         </Box>

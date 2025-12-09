@@ -1,199 +1,163 @@
 // src/pages/Reports.jsx
-import React, { useState } from "react";
-import {
-  Box,
-  Paper,
-  Typography,
-  Stack,
-  Button,
-  TextField,
-  InputAdornment,
-  Select,
-  MenuItem,
-  FormControl,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  Divider,
+import React from "react";
+import { 
+  Box, Typography, Paper, Grid, Stack, Divider 
 } from "@mui/material";
 
-import SearchIcon from "@mui/icons-material/Search";
-import FileDownloadIcon from "@mui/icons-material/FileDownload";
-import PrintIcon from "@mui/icons-material/Print";
-import FilterListIcon from "@mui/icons-material/FilterList";
+// MUI Icons
+import BusinessIcon from "@mui/icons-material/Business";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import BlockIcon from "@mui/icons-material/Block";
+import PendingActionsIcon from "@mui/icons-material/PendingActions";
+import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 
 export default function Reports() {
-  const [entries, setEntries] = useState(25);
-  const [search, setSearch] = useState("");
-  const [filterOpen, setFilterOpen] = useState(false);
+  // Mock stats — replace with API later
+  const stats = {
+    total: 128,
+    active: 97,
+    deactivated: 18,
+    pending: 13,
+    totalIncome: 542300.5,
+    lastUpdated: "2025-12-07 14:32",
+  };
 
-  const mockReports = [
+  const currencyCode = "USD";
+
+  const cards = [
     {
-      id: 1,
-      date: "08/18/2025 09:15",
-      user: "Admin",
-      category: "Business",
-      action: "Created Subscription",
-      detail: "Subscription created for Demo Business",
+      id: "total",
+      label: "Total Businesses",
+      value: stats.total,
+      icon: <BusinessIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#0C2548" }} />,
     },
     {
-      id: 2,
-      date: "08/22/2025 12:30",
-      user: "Super Admin",
-      category: "Package",
-      action: "Package Updated",
-      detail: "Regular package was updated",
+      id: "active",
+      label: "Active Businesses",
+      value: stats.active,
+      icon: <CheckCircleIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#16A34A" }} />,
     },
     {
-      id: 3,
-      date: "09/03/2025 14:10",
-      user: "Admin",
-      category: "Settings",
-      action: "SMTP Updated",
-      detail: "Email settings configured",
+      id: "deactivated",
+      label: "Deactivated Businesses",
+      value: stats.deactivated,
+      icon: <BlockIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#DC2626" }} />,
+    },
+    {
+      id: "pending",
+      label: "Pending Businesses",
+      value: stats.pending,
+      icon: <PendingActionsIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#D97706" }} />,
+    },
+    {
+      id: "income",
+      label: "Total Income",
+      value: new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: currencyCode,
+      }).format(stats.totalIncome),
+      icon: <AttachMoneyIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#17A34A" }} />,
     },
   ];
 
-  const filteredReports = mockReports.filter((row) =>
-    Object.values(row).join(" ").toLowerCase().includes(search.toLowerCase())
-  );
-
   return (
     <Box>
-      {/* Page Title */}
-      <Typography variant="h5" fontWeight="700" sx={{ mb: 1 }}>
-        Reports
+      {/* HEADER */}
+      <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
+        Reports Overview
       </Typography>
+
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        View system activity logs & audits
+        Business summary & income — quick snapshot for Super Admin
       </Typography>
 
-      {/* Report Container */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: 2,
-          borderRadius: 2,
-          border: "1px solid #E8EDF2",
-        }}
-      >
-        {/* TOP TOOLBAR */}
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems="center"
-          spacing={2}
-          sx={{ mb: 2 }}
-        >
-          {/* Left side: Entries + Export */}
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Typography variant="body2">Show</Typography>
-
-            <FormControl size="small" sx={{ minWidth: 80 }}>
-              <Select
-                value={entries}
-                onChange={(e) => setEntries(Number(e.target.value))}
-                size="small"
+      {/* RESPONSIVE KPI GRID */}
+      <Grid container spacing={2}>
+        {cards.map((c) => (
+          <Grid item xs={12} sm={6} md={3} key={c.id}>
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 1.5, sm: 2 },
+                borderRadius: 2,
+                border: "1px solid #E8EDF2",
+                height: "100%",
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={{ xs: 1.5, sm: 2 }}
+                alignItems="center"
               >
-                <MenuItem value={10}>10</MenuItem>
-                <MenuItem value={25}>25</MenuItem>
-                <MenuItem value={50}>50</MenuItem>
-              </Select>
-            </FormControl>
+                {/* ICON CONTAINER */}
+                <Box
+                  sx={{
+                    width: { xs: 32, sm: 40 },
+                    height: { xs: 32, sm: 40 },
+                    borderRadius: "8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    bgcolor: "#F6F8FB",
+                  }}
+                >
+                  {c.icon}
+                </Box>
 
-            <Typography variant="body2">entries</Typography>
+                {/* TEXT */}
+                <Stack spacing={0.2}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" } }}
+                  >
+                    {c.label}
+                  </Typography>
 
-            {/* Export buttons */}
-            <Button
-              startIcon={<FileDownloadIcon />}
-              size="small"
-              sx={{ textTransform: "none" }}
-            >
-              Export CSV
-            </Button>
+                  <Typography
+                    variant="h6"
+                    fontWeight={700}
+                    sx={{
+                      fontSize: { xs: "1.1rem", sm: "1.25rem" },
+                      color: "#0C2548",
+                    }}
+                  >
+                    {c.value}
+                  </Typography>
 
-            <Button startIcon={<PrintIcon />} size="small" sx={{ textTransform: "none" }}>
-              Print
-            </Button>
+                  {c.id === "income" && (
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ fontSize: { xs: "0.65rem", sm: "0.75rem" } }}
+                    >
+                      Currency: {currencyCode}
+                    </Typography>
+                  )}
+                </Stack>
+              </Stack>
+            </Paper>
+          </Grid>
+        ))}
+      </Grid>
 
-            <Button
-              startIcon={<FilterListIcon />}
-              size="small"
-              onClick={() => setFilterOpen(!filterOpen)}
-              sx={{ textTransform: "none" }}
-            >
-              Filters
-            </Button>
-          </Stack>
+      <Divider sx={{ my: 4 }} />
 
-          {/* Right side: Search */}
-          <TextField
-            size="small"
-            placeholder="Search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-          />
-        </Stack>
+      {/* FOOTER */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        justifyContent="space-between"
+        spacing={1}
+      >
+        <Typography variant="body2" color="text.secondary">
+          Last updated: {stats.lastUpdated}
+        </Typography>
 
-        {/* FILTER PANEL */}
-        {filterOpen && (
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, mb: 2, borderRadius: 1, backgroundColor: "#F8FAFC" }}
-          >
-            <Typography variant="body2">Filters section — Add conditions here</Typography>
-          </Paper>
-        )}
-
-        {/* TABLE */}
-        <Table size="small">
-          <TableHead sx={{ backgroundColor: "#FBFCFE" }}>
-            <TableRow>
-              <TableCell sx={{ width: 180 }}>Date</TableCell>
-              <TableCell>User</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell>Action</TableCell>
-              <TableCell>Details</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {filteredReports.slice(0, entries).map((row) => (
-              <TableRow key={row.id} hover>
-                <TableCell>{row.date}</TableCell>
-                <TableCell>{row.user}</TableCell>
-                <TableCell>{row.category}</TableCell>
-                <TableCell>{row.action}</TableCell>
-                <TableCell>{row.detail}</TableCell>
-              </TableRow>
-            ))}
-
-            {filteredReports.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                  <Typography color="text.secondary">No reports found</Typography>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-
-        {/* FOOTER (pagination placeholder) */}
-        <Divider sx={{ mt: 2 }} />
-
-        <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1 }}>
-          <Typography variant="body2">Page 1 of 1</Typography>
-        </Stack>
-      </Paper>
+        <Typography variant="body2" color="text.secondary">
+          Detailed analytics coming soon (charts, filters, exports).
+        </Typography>
+      </Stack>
     </Box>
   );
 }

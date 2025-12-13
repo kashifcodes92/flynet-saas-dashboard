@@ -1,5 +1,4 @@
 // src/pages/Packages.jsx
-
 import React from "react";
 import {
   Box,
@@ -11,6 +10,8 @@ import {
   Chip,
   IconButton,
   Divider,
+  Grid,
+  useMediaQuery,
 } from "@mui/material";
 
 import EditIcon from "@mui/icons-material/Edit";
@@ -19,16 +20,21 @@ import { useNavigate } from "react-router-dom";
 
 export default function Packages() {
   const navigate = useNavigate();
-
-  const openSubscriptions = () => navigate("/package-subscription");
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   return (
-    <Box>
-      {/* --- Header --- */}
+    <Box
+      sx={{
+        pt: "72px",              // ✅ FIX: pushes content below fixed header
+        px: { xs: 2, sm: 3 },
+      }}
+    >
+      {/* ---------- PAGE HEADER ---------- */}
       <Stack
-        direction="row"
+        direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
-        alignItems="center"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        spacing={2}
         sx={{ mb: 3 }}
       >
         <Box>
@@ -40,9 +46,6 @@ export default function Packages() {
           </Typography>
         </Box>
 
-        {/* ---------------------------------------------- */}
-        {/* FIXED: Add button now opens PackageSubscriptions */}
-        {/* ---------------------------------------------- */}
         <Button
           variant="contained"
           onClick={() => navigate("/package-subscription")}
@@ -51,16 +54,16 @@ export default function Packages() {
             borderRadius: 2,
             textTransform: "none",
             px: 3,
+            alignSelf: { xs: "stretch", sm: "auto" }, // ✅ mobile-friendly
           }}
         >
           Add
         </Button>
       </Stack>
 
-      {/* Packages */}
-      <Stack spacing={3}>
-        {/* Row 1 */}
-        <Stack direction="row" spacing={3}>
+      {/* ---------- PACKAGES GRID ---------- */}
+      <Grid container spacing={3}>
+        <Grid item xs={12} sm={6} md={4}>
           <PackageCard
             title="Starter - Free"
             status="Active"
@@ -75,9 +78,11 @@ export default function Packages() {
             ]}
             priceText="Free for 1 Months"
             footer="Give it a test drive…"
-            onClick={openSubscriptions}
+            onClick={() => navigate("/package-subscription")}
           />
+        </Grid>
 
+        <Grid item xs={12} sm={6} md={4}>
           <PackageCard
             title="Regular"
             status="Active"
@@ -91,9 +96,11 @@ export default function Packages() {
             ]}
             priceText="$ 199.99 / 1 Months"
             footer="For Small Shops"
-            onClick={openSubscriptions}
+            onClick={() => navigate("/package-subscription")}
           />
+        </Grid>
 
+        <Grid item xs={12} sm={6} md={4}>
           <PackageCard
             title="Unlimited"
             status="Active"
@@ -106,15 +113,15 @@ export default function Packages() {
             ]}
             priceText="$ 599.99 / 1 Months"
             footer="For Large Business"
-            onClick={openSubscriptions}
+            onClick={() => navigate("/package-subscription")}
           />
-        </Stack>
+        </Grid>
 
-        {/* Row 2 */}
-        <Stack direction="row">
+        <Grid item xs={12} sm={6} md={4}>
           <PackageCard
             title="Business"
             status="Inactive"
+            inactive
             features={[
               "10 Business Locations",
               "50 Users",
@@ -124,18 +131,15 @@ export default function Packages() {
             ]}
             priceText="$ 259.99 / 1 Months"
             footer="For Small & Growing Shops…"
-            inactive
-            onClick={openSubscriptions}
+            onClick={() => navigate("/package-subscription")}
           />
-        </Stack>
-      </Stack>
+        </Grid>
+      </Grid>
     </Box>
   );
 }
 
-// ---------------------------------------------
-// REUSABLE CARD COMPONENT (Figma accurate)
-// ---------------------------------------------
+/* ---------- CARD ---------- */
 function PackageCard({
   title,
   status,
@@ -152,15 +156,16 @@ function PackageCard({
       onClick={onClick}
       elevation={0}
       sx={{
-        width: "33%",
+        height: "100%",
         cursor: "pointer",
         borderRadius: 3,
         border: "1px solid #E1E7EF",
         transition: "0.2s",
-        "&:hover": { boxShadow: "0 6px 20px rgba(0, 0, 0, 0.12)" },
+        "&:hover": {
+          boxShadow: "0 6px 20px rgba(0, 0, 0, 0.12)",
+        },
       }}
     >
-      {/* Top green/red border */}
       <Box
         sx={{
           height: 4,
@@ -176,9 +181,7 @@ function PackageCard({
           alignItems="center"
           spacing={1}
         >
-          <Typography fontWeight="700" sx={{ fontSize: 16 }}>
-            {title}
-          </Typography>
+          <Typography fontWeight="700">{title}</Typography>
 
           <Chip
             label={status}
@@ -190,7 +193,6 @@ function PackageCard({
             }}
           />
 
-          {/* Edit & Delete Icons */}
           <IconButton size="small">
             <EditIcon sx={{ fontSize: 16 }} />
           </IconButton>
@@ -199,31 +201,25 @@ function PackageCard({
           </IconButton>
         </Stack>
 
-        {/* Features */}
-        <Stack spacing={0.2} sx={{ my: 2 }} alignItems="center">
+        <Stack spacing={0.4} sx={{ my: 2 }} alignItems="center">
           {features.map((f, i) => (
-            <Typography key={i} sx={{ fontSize: 13, color: "#4A4A4A" }}>
+            <Typography key={i} sx={{ fontSize: 13 }}>
               {f}
             </Typography>
           ))}
         </Stack>
 
-        {/* Price */}
         <Typography
           fontWeight="700"
           textAlign="center"
-          sx={{ mt: 1, color: "#1A1A1A", fontSize: 18 }}
+          sx={{ fontSize: 18 }}
         >
           {priceText}
         </Typography>
 
         <Divider sx={{ my: 1 }} />
 
-        {/* Footer */}
-        <Typography
-          textAlign="center"
-          sx={{ fontSize: 12, color: "#7A7A7A", mt: 1 }}
-        >
+        <Typography textAlign="center" sx={{ fontSize: 12 }}>
           {footer}
         </Typography>
       </CardContent>

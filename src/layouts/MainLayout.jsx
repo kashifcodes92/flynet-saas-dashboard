@@ -7,62 +7,66 @@ import Sidebar from "../components/layout/Sidebar.jsx";
 
 const SIDEBAR_WIDTH = 240;
 const SIDEBAR_COLLAPSED_WIDTH = 72;
+const SIDEBAR_MOBILE_WIDTH = 56;
+const HEADER_HEIGHT = 84;
 
 export default function MainLayout() {
-  const isTablet = useMediaQuery("(max-width:900px)");
   const isMobile = useMediaQuery("(max-width:600px)");
+  const isTablet = useMediaQuery("(max-width:900px)");
 
-  // MOBILE drawer state
   const [mobileOpen, setMobileOpen] = useState(false);
-  const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
+  const handleDrawerToggle = () => setMobileOpen((s) => !s);
 
-  // DESKTOP collapse state
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  // 🔥 Auto-collapse on tablets but not phones
-  const effectiveCollapsed = isMobile ? true : isTablet ? true : isCollapsed;
-
-  const effectiveSidebarWidth = effectiveCollapsed
+  // ✅ SINGLE source of truth for sidebar width
+  const effectiveSidebarWidth = isMobile
+    ? SIDEBAR_MOBILE_WIDTH
+    : isCollapsed || isTablet
     ? SIDEBAR_COLLAPSED_WIDTH
     : SIDEBAR_WIDTH;
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", overflow: "hidden" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh" }}>
       <CssBaseline />
 
       {/* SIDEBAR */}
       <Sidebar
         mobileOpen={mobileOpen}
         handleDrawerToggle={handleDrawerToggle}
-        isCollapsed={effectiveCollapsed}
+        isCollapsed={isCollapsed || isTablet || isMobile}
         setIsCollapsed={setIsCollapsed}
         drawerWidth={SIDEBAR_WIDTH}
         collapsedWidth={SIDEBAR_COLLAPSED_WIDTH}
       />
 
-      {/* RIGHT AREA */}
+      {/* RIGHT CONTENT AREA */}
       <Box
         sx={{
           flexGrow: 1,
-          ml: { xs: 0, sm: `${effectiveSidebarWidth}px` },
-          transition: "margin 0.2s ease",
+          ml: `${effectiveSidebarWidth}px`,
           display: "flex",
           flexDirection: "column",
           minHeight: "100vh",
+          transition: "margin 0.2s ease",
         }}
       >
+        {/* FIXED HEADER */}
         <Header
           drawerWidth={effectiveSidebarWidth}
           handleDrawerToggle={handleDrawerToggle}
         />
 
-        {/* PAGE CONTENT */}
+        {/* 🔥 HEADER SPACER — THIS IS THE KEY */}
+        <Box sx={{ height: `${HEADER_HEIGHT}px`, flexShrink: 0 }} />
+
+        {/* PAGE CONTENT — NO HEADER LOGIC HERE */}
         <Box
           component="main"
           sx={{
-            p: 3,
-            pt: "84px",
-            minHeight: "calc(100vh - 84px)",
+            p: { xs: 2, sm: 3 },
+            flexGrow: 1,
+            overflowX: "hidden",
           }}
         >
           <Outlet />

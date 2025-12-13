@@ -8,6 +8,7 @@ import {
   Stack,
   useTheme,
   ButtonBase,
+  useMediaQuery,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
@@ -50,6 +51,7 @@ const stats = [
 function StatCard({ stat }) {
   const theme = useTheme();
   const navigate = useNavigate();
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   return (
     <ButtonBase
@@ -75,11 +77,14 @@ function StatCard({ stat }) {
           transition: "all 0.2s ease",
           cursor: "pointer",
 
-          "&:hover": {
-            borderColor: "#0C2548",
-            backgroundColor: "rgba(12,37,72,0.04)",
-            transform: "translateY(-2px)",
-          },
+          // 🔽 MOBILE: disable translate to avoid overflow/jump
+          "&:hover": isMobile
+            ? {}
+            : {
+                borderColor: "#0C2548",
+                backgroundColor: "rgba(12,37,72,0.04)",
+                transform: "translateY(-2px)",
+              },
         }}
       >
         <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: 1 }}>
@@ -93,6 +98,7 @@ function StatCard({ stat }) {
               justifyContent: "center",
               backgroundColor: theme.palette.background.default,
               border: "1px solid rgba(14,30,37,0.03)",
+              flexShrink: 0,
             }}
           >
             <img
@@ -127,6 +133,8 @@ function StatCard({ stat }) {
 
 export default function Dashboard() {
   const theme = useTheme();
+  const isMobile = useMediaQuery("(max-width:600px)");
+
   const [mapLoaded, setMapLoaded] = useState(false);
   const [mapComponents, setMapComponents] = useState(null);
 
@@ -160,9 +168,11 @@ export default function Dashboard() {
       <Box
         sx={{
           display: "flex",
+          flexDirection: { xs: "column", sm: "row" }, // 🔽 MOBILE STACK
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", sm: "center" },
           mb: 3,
+          gap: { xs: 1, sm: 0 },
         }}
       >
         <Typography variant="h5" fontWeight="700">
@@ -171,7 +181,11 @@ export default function Dashboard() {
       </Box>
 
       {/* 🔥 Responsive & Clickable Stat Cards */}
-      <Grid container spacing={{ xs: 2, sm: 3, md: 4, lg: 5 }} sx={{ mb: 3 }}>
+      <Grid
+        container
+        spacing={{ xs: 2, sm: 3, md: 4, lg: 5 }} // 🔽 MOBILE SAFE
+        sx={{ mb: 3 }}
+      >
         {stats.map((s) => (
           <Grid
             item
@@ -193,7 +207,7 @@ export default function Dashboard() {
           borderRadius: 2,
           border: "1px solid rgba(14,30,37,0.06)",
           p: 2,
-          minHeight: 420,
+          minHeight: { xs: 280, sm: 420 }, // 🔽 MOBILE HEIGHT FIX
           backgroundColor: "rgba(255,255,255,0.98)",
           overflow: "hidden",
         }}
@@ -203,11 +217,12 @@ export default function Dashboard() {
             mapComponents={mapComponents}
             center={center}
             zoom={zoom}
+            isMobile={isMobile}
           />
         ) : (
           <Box
             sx={{
-              height: 404,
+              height: { xs: 260, sm: 404 }, // 🔽 MOBILE HEIGHT FIX
               width: "100%",
               display: "flex",
               alignItems: "center",
@@ -224,12 +239,16 @@ export default function Dashboard() {
   );
 }
 
-function MapPlaceholderWithLeaflet({ mapComponents, center, zoom }) {
+function MapPlaceholderWithLeaflet({ mapComponents, center, zoom, isMobile }) {
   const { MapContainer, TileLayer, Marker, Popup } = mapComponents;
 
   return (
-    <Box sx={{ height: 404, width: "100%" }}>
-      <MapContainer center={center} zoom={zoom} style={{ height: "100%", width: "100%" }}>
+    <Box sx={{ height: isMobile ? 260 : 404, width: "100%" }}>
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        style={{ height: "100%", width: "100%" }}
+      >
         <TileLayer
           attribution='&copy; <a href="https://osm.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

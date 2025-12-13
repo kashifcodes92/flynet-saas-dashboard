@@ -1,4 +1,4 @@
-// src/pages/Reports.jsx
+// src/pages/ActivityLog.jsx
 import React, { useState } from "react";
 import {
   Box,
@@ -24,7 +24,7 @@ import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import PrintIcon from "@mui/icons-material/Print";
 import FilterListIcon from "@mui/icons-material/FilterList";
 
-export default function Reports() {
+export default function ActivityLog() {
   const [entries, setEntries] = useState(25);
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -61,16 +61,32 @@ export default function Reports() {
   );
 
   return (
-    <Box>
-      {/* Page Title */}
-      <Typography variant="h5" fontWeight="700" sx={{ mb: 1 }}>
-        Activity Logs
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        View system activity logs & audits
-      </Typography>
+    /* 🔥 KEY FIX: push content BELOW fixed header */
+    <Box
+      sx={{
+        pt: "72px",          // ⬅ matches Packages page header offset
+        px: { xs: 2, sm: 3 },
+      }}
+    >
+      {/* PAGE HEADER — SAME STRUCTURE AS PACKAGES */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        spacing={2}
+        sx={{ mb: 3 }}
+      >
+        <Box>
+          <Typography variant="h5" fontWeight="700">
+            Activity Logs
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            View system activity logs & audits
+          </Typography>
+        </Box>
+      </Stack>
 
-      {/* Report Container */}
+      {/* REPORT CONTAINER */}
       <Paper
         elevation={0}
         sx={{
@@ -79,23 +95,27 @@ export default function Reports() {
           border: "1px solid #E8EDF2",
         }}
       >
-        {/* TOP TOOLBAR */}
+        {/* TOOLBAR */}
         <Stack
           direction={{ xs: "column", sm: "row" }}
           justifyContent="space-between"
-          alignItems="center"
+          alignItems={{ xs: "stretch", sm: "center" }}
           spacing={2}
           sx={{ mb: 2 }}
         >
-          {/* Left side: Entries + Export */}
-          <Stack direction="row" spacing={1} alignItems="center">
+          {/* LEFT */}
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            flexWrap="wrap"
+          >
             <Typography variant="body2">Show</Typography>
 
             <FormControl size="small" sx={{ minWidth: 80 }}>
               <Select
                 value={entries}
                 onChange={(e) => setEntries(Number(e.target.value))}
-                size="small"
               >
                 <MenuItem value={10}>10</MenuItem>
                 <MenuItem value={25}>25</MenuItem>
@@ -105,16 +125,11 @@ export default function Reports() {
 
             <Typography variant="body2">entries</Typography>
 
-            {/* Export buttons */}
-            <Button
-              startIcon={<FileDownloadIcon />}
-              size="small"
-              sx={{ textTransform: "none" }}
-            >
+            <Button startIcon={<FileDownloadIcon />} size="small">
               Export CSV
             </Button>
 
-            <Button startIcon={<PrintIcon />} size="small" sx={{ textTransform: "none" }}>
+            <Button startIcon={<PrintIcon />} size="small">
               Print
             </Button>
 
@@ -122,18 +137,18 @@ export default function Reports() {
               startIcon={<FilterListIcon />}
               size="small"
               onClick={() => setFilterOpen(!filterOpen)}
-              sx={{ textTransform: "none" }}
             >
               Filters
             </Button>
           </Stack>
 
-          {/* Right side: Search */}
+          {/* RIGHT */}
           <TextField
             size="small"
             placeholder="Search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            sx={{ width: { xs: "100%", sm: 260 } }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -148,46 +163,63 @@ export default function Reports() {
         {filterOpen && (
           <Paper
             variant="outlined"
-            sx={{ p: 2, mb: 2, borderRadius: 1, backgroundColor: "#F8FAFC" }}
+            sx={{
+              p: 2,
+              mb: 2,
+              borderRadius: 1,
+              backgroundColor: "#F8FAFC",
+            }}
           >
-            <Typography variant="body2">Filters section — Add conditions here</Typography>
+            <Typography variant="body2">
+              Filters section — Add conditions here
+            </Typography>
           </Paper>
         )}
 
-        {/* TABLE */}
-        <Table size="small">
-          <TableHead sx={{ backgroundColor: "#FBFCFE" }}>
-            <TableRow>
-              <TableCell sx={{ width: 180 }}>Date</TableCell>
-              <TableCell>User</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell>Action</TableCell>
-              <TableCell>Details</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {filteredReports.slice(0, entries).map((row) => (
-              <TableRow key={row.id} hover>
-                <TableCell>{row.date}</TableCell>
-                <TableCell>{row.user}</TableCell>
-                <TableCell>{row.category}</TableCell>
-                <TableCell>{row.action}</TableCell>
-                <TableCell>{row.detail}</TableCell>
-              </TableRow>
-            ))}
-
-            {filteredReports.length === 0 && (
+        {/* 🔥 MOBILE FIX: horizontal scroll */}
+        <Box
+          sx={{
+            width: "100%",
+            overflowX: "auto",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <Table size="small" sx={{ minWidth: 900 }}>
+            <TableHead sx={{ backgroundColor: "#FBFCFE" }}>
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                  <Typography color="text.secondary">No reports found</Typography>
-                </TableCell>
+                <TableCell sx={{ width: 180 }}>Date</TableCell>
+                <TableCell>User</TableCell>
+                <TableCell>Category</TableCell>
+                <TableCell>Action</TableCell>
+                <TableCell>Details</TableCell>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHead>
 
-        {/* FOOTER (pagination placeholder) */}
+            <TableBody>
+              {filteredReports.slice(0, entries).map((row) => (
+                <TableRow key={row.id} hover>
+                  <TableCell>{row.date}</TableCell>
+                  <TableCell>{row.user}</TableCell>
+                  <TableCell>{row.category}</TableCell>
+                  <TableCell>{row.action}</TableCell>
+                  <TableCell>{row.detail}</TableCell>
+                </TableRow>
+              ))}
+
+              {filteredReports.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                    <Typography color="text.secondary">
+                      No reports found
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Box>
+
+        {/* FOOTER */}
         <Divider sx={{ mt: 2 }} />
 
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1 }}>

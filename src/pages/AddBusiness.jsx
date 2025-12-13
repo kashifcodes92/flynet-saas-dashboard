@@ -1,5 +1,4 @@
-// src/pages/AddBusiness.jsx
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Box,
   Typography,
@@ -8,7 +7,9 @@ import {
   Button,
   MenuItem,
   InputAdornment,
+  useMediaQuery,
 } from "@mui/material";
+
 import InsertPhotoIcon from "@mui/icons-material/InsertPhoto";
 import PublicIcon from "@mui/icons-material/Public";
 import PhoneAndroidIcon from "@mui/icons-material/PhoneAndroid";
@@ -16,12 +17,20 @@ import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
 
 export default function AddBusiness() {
   const [form, setForm] = useState({});
+  const isMobile = useMediaQuery("(max-width:600px)");
+  const fileInputRef = useRef(null);
 
   const handle = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
   return (
-    <Box sx={{ px: "42px", py: "30px", width: "100%" }}>
+    <Box
+      sx={{
+        px: isMobile ? 2 : "42px",
+        py: "30px",
+        width: "100%",
+      }}
+    >
       {/* PAGE TITLE */}
       <Typography
         sx={{
@@ -34,13 +43,12 @@ export default function AddBusiness() {
         Add New Businesses
       </Typography>
 
-      {/* SECTION: BUSINESS DETAILS */}
+      {/* BUSINESS DETAILS */}
       <Typography sx={sectionTitle}>Business details:</Typography>
 
-      <Grid container columnSpacing={6}>
+      <Grid container columnSpacing={{ xs: 2, md: 6 }}>
         {/* LEFT COLUMN */}
         <Grid item xs={12} md={6}>
-          {/* Business Name */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Business Name*</Typography>
             <TextField
@@ -53,7 +61,6 @@ export default function AddBusiness() {
             />
           </Box>
 
-          {/* Start Date */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Start Date:</Typography>
             <TextField
@@ -67,17 +74,36 @@ export default function AddBusiness() {
             />
           </Box>
 
-          {/* Upload Logo */}
+          {/* UPLOAD LOGO */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Upload Logo:</Typography>
 
-            <Box sx={{ display: "flex", gap: 1 }}>
+            {/* Hidden file input */}
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef}
+              style={{ display: "none" }}
+              onChange={(e) =>
+                setForm({ ...form, logo: e.target.files[0] })
+              }
+            />
+
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                flexDirection: { xs: "column", sm: "row" },
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
                 placeholder="Upload File"
+                value={form.logo?.name || ""}
                 sx={input}
                 InputProps={{
+                  readOnly: true,
                   startAdornment: (
                     <InputAdornment position="start">
                       <InsertPhotoIcon
@@ -90,12 +116,14 @@ export default function AddBusiness() {
 
               <Button
                 variant="contained"
+                onClick={() => fileInputRef.current.click()}
                 sx={{
                   background: "#1A73E8",
                   textTransform: "none",
                   borderRadius: "4px",
                   px: 3,
                   fontSize: "13px",
+                  minWidth: { sm: 120 },
                 }}
               >
                 Browse
@@ -103,7 +131,6 @@ export default function AddBusiness() {
             </Box>
           </Box>
 
-          {/* Business contact number */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Business contact number:</Typography>
             <TextField
@@ -125,7 +152,6 @@ export default function AddBusiness() {
             />
           </Box>
 
-          {/* Country */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Country*</Typography>
             <TextField select fullWidth size="small" sx={input}>
@@ -135,13 +161,11 @@ export default function AddBusiness() {
             </TextField>
           </Box>
 
-          {/* City */}
           <Box sx={fieldBox}>
             <Typography sx={label}>City*</Typography>
             <TextField fullWidth size="small" placeholder="City" sx={input} />
           </Box>
 
-          {/* Landmark */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Landmark*</Typography>
             <TextField fullWidth size="small" placeholder="Landmark" sx={input} />
@@ -150,44 +174,34 @@ export default function AddBusiness() {
 
         {/* RIGHT COLUMN */}
         <Grid item xs={12} md={6}>
-          {/* Currency */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Currency*</Typography>
-            <TextField
-              select
-              fullWidth
-              size="small"
-              name="currency"
-              onChange={handle}
-              sx={input}
-            >
+            <TextField select fullWidth size="small" sx={input}>
               <MenuItem value="USD">USD</MenuItem>
               <MenuItem value="EUR">EUR</MenuItem>
               <MenuItem value="GBP">GBP</MenuItem>
             </TextField>
           </Box>
 
-          {/* Website */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Website:</Typography>
             <TextField
               fullWidth
               size="small"
               placeholder="Website"
-              name="website"
-              onChange={handle}
               sx={input}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <PublicIcon sx={{ fontSize: 17, color: "#6B7280" }} />
+                    <PublicIcon
+                      sx={{ fontSize: 17, color: "#6B7280" }}
+                    />
                   </InputAdornment>
                 ),
               }}
             />
           </Box>
 
-          {/* Alternate contact number */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Alternate contact number:</Typography>
             <TextField
@@ -198,20 +212,20 @@ export default function AddBusiness() {
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <PhoneAndroidIcon sx={{ fontSize: 17, color: "#6B7280" }} />
+                    <PhoneAndroidIcon
+                      sx={{ fontSize: 17, color: "#6B7280" }}
+                    />
                   </InputAdornment>
                 ),
               }}
             />
           </Box>
 
-          {/* State */}
           <Box sx={fieldBox}>
             <Typography sx={label}>State*</Typography>
             <TextField fullWidth size="small" placeholder="State" sx={input} />
           </Box>
 
-          {/* Zip Code */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Zip Code*</Typography>
             <TextField
@@ -222,7 +236,6 @@ export default function AddBusiness() {
             />
           </Box>
 
-          {/* Time zone */}
           <Box sx={fieldBox}>
             <Typography sx={label}>Time zone*</Typography>
             <TextField select fullWidth size="small" sx={input}>
@@ -234,147 +247,52 @@ export default function AddBusiness() {
         </Grid>
       </Grid>
 
-      {/* OWNER INFORMATION SECTION */}
-<Typography sx={sectionTitle}>Owner information</Typography>
+      {/* OWNER INFORMATION */}
+      <Typography sx={sectionTitle}>Owner information</Typography>
 
-<Grid container spacing={3}>
+      <Grid container spacing={3}>
+        <Grid item xs={12} sm={4}>
+          <Typography sx={label}>Prefix:</Typography>
+          <TextField select fullWidth size="small" sx={input}>
+            <MenuItem value="Mr">Mr</MenuItem>
+            <MenuItem value="Mrs">Mrs</MenuItem>
+            <MenuItem value="Miss">Miss</MenuItem>
+          </TextField>
+        </Grid>
 
-  {/* Prefix */}
-  <Grid item xs={12} sm={4}>
-    <Typography sx={label}>Prefix:</Typography>
-    <TextField
-      select
-      fullWidth
-      size="small"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    >
-      <MenuItem value="Mr">Mr</MenuItem>
-      <MenuItem value="Mrs">Mrs</MenuItem>
-      <MenuItem value="Miss">Miss</MenuItem>
-    </TextField>
-  </Grid>
+        <Grid item xs={12} sm={4}>
+          <Typography sx={label}>First Name*:</Typography>
+          <TextField fullWidth size="small" placeholder="First Name" sx={input} />
+        </Grid>
 
-  {/* First Name */}
-  <Grid item xs={12} sm={4}>
-    <Typography sx={label}>First Name*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      placeholder="First Name"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
+        <Grid item xs={12} sm={4}>
+          <Typography sx={label}>Last Name*:</Typography>
+          <TextField fullWidth size="small" placeholder="Last Name" sx={input} />
+        </Grid>
 
-  {/* Last Name */}
-  <Grid item xs={12} sm={4}>
-    <Typography sx={label}>Last Name*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      placeholder="Last Name"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
+        <Grid item xs={12} sm={6}>
+          <Typography sx={label}>Username*:</Typography>
+          <TextField fullWidth size="small" placeholder="Username" sx={input} />
+        </Grid>
 
-  {/* Username */}
-  <Grid item xs={12} sm={6}>
-    <Typography sx={label}>Username*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      placeholder="Username"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
+        <Grid item xs={12} sm={6}>
+          <Typography sx={label}>Email*:</Typography>
+          <TextField fullWidth size="small" type="email" sx={input} />
+        </Grid>
 
-  {/* Email */}
-  <Grid item xs={12} sm={6}>
-    <Typography sx={label}>Email*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      type="email"
-      placeholder="Email"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
+        <Grid item xs={12} sm={6}>
+          <Typography sx={label}>Password*:</Typography>
+          <TextField fullWidth size="small" type="password" sx={input} />
+        </Grid>
 
-  {/* Password */}
-  <Grid item xs={12} sm={6}>
-    <Typography sx={label}>Password*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      type="password"
-      placeholder="Password"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
+        <Grid item xs={12} sm={6}>
+          <Typography sx={label}>Confirm Password*:</Typography>
+          <TextField fullWidth size="small" type="password" sx={input} />
+        </Grid>
+      </Grid>
 
-  {/* Confirm Password */}
-  <Grid item xs={12} sm={6}>
-    <Typography sx={label}>Confirm Password*:</Typography>
-    <TextField
-      fullWidth
-      size="small"
-      type="password"
-      placeholder="Confirm Password"
-      sx={input}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <AlternateEmailIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-          </InputAdornment>
-        ),
-      }}
-    />
-  </Grid>
-</Grid>
-
-      {/* PACKAGES SECTION */}
-      <Grid container columnSpacing={6} sx={{ mt: "28px" }}>
+      {/* PACKAGES */}
+      <Grid container columnSpacing={{ xs: 2, md: 6 }} sx={{ mt: "28px" }}>
         <Grid item xs={12} md={4}>
           <Typography sx={label}>Packages:</Typography>
           <TextField select fullWidth size="small" sx={input}>
@@ -399,10 +317,11 @@ export default function AddBusiness() {
         </Grid>
       </Grid>
 
-      {/* SUBMIT BUTTON */}
+      {/* SUBMIT */}
       <Box sx={{ textAlign: "center", mt: "40px" }}>
         <Button
           variant="contained"
+          fullWidth={isMobile}
           sx={{
             background: "#2ECC71",
             textTransform: "none",
@@ -420,7 +339,7 @@ export default function AddBusiness() {
   );
 }
 
-/* ---- STYLES ---- */
+/* ---- STYLES (UNCHANGED) ---- */
 
 const label = {
   fontWeight: 600,

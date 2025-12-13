@@ -22,32 +22,24 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import PinDropIcon from "@mui/icons-material/PinDrop";
 import PublicIcon from "@mui/icons-material/Public";
 import NumbersIcon from "@mui/icons-material/Numbers";
-import PaymentsIcon from "@mui/icons-material/Payments";
 
 export default function Settings() {
   const [tab, setTab] = useState("super-admin");
 
-  // MOCK PAYMENT GATEWAYS
   const [gateways, setGateways] = useState([
-    {
-      id: 1,
-      name: "Stripe",
-      publicKey: "pk_test_123",
-      secretKey: "sk_test_456",
-    },
-    {
-      id: 2,
-      name: "PayPal",
-      clientId: "paypal_client_111",
-      secretKey: "paypal_secret_222",
-    },
+    { id: 1, name: "Stripe", publicKey: "pk_test_123", secretKey: "sk_test_456" },
+    { id: 2, name: "PayPal", clientId: "paypal_client_111", secretKey: "paypal_secret_222" },
   ]);
 
   const [editingGateway, setEditingGateway] = useState(null);
 
+  // TEMP SAVE HANDLERS
+  const handleSaveSuperAdmin = () => alert("Super Admin Settings saved!");
+  const handleSaveEmail = () => alert("Email SMTP Settings saved!");
+  const handleSavePayment = () => alert("Payment Settings saved!");
+
   return (
     <Box sx={{ p: 2, height: "100%", overflowY: "auto" }}>
-      {/* PAGE TITLE */}
       <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
         Super Admin Settings
       </Typography>
@@ -61,7 +53,6 @@ export default function Settings() {
           display: "flex",
           borderRadius: 2,
           border: "1px solid #E8EDF2",
-          p: 0,
           minHeight: "80vh",
         }}
       >
@@ -100,7 +91,7 @@ export default function Settings() {
 
         {/* RIGHT CONTENT */}
         <Box sx={{ flexGrow: 1, p: 3 }}>
-          {/* SUPER ADMIN SETTINGS TAB */}
+          {/* SUPER ADMIN TAB */}
           {tab === "super-admin" && (
             <Box>
               <Stack spacing={3}>
@@ -128,14 +119,6 @@ export default function Settings() {
                       ),
                     }}
                   />
-
-                  <FormControl fullWidth>
-                    <Typography variant="caption">Currency:</Typography>
-                    <Select defaultValue="usd" size="small">
-                      <MenuItem value="usd">America - Dollars (USD)</MenuItem>
-                      <MenuItem value="eur">Europe - Euro (EUR)</MenuItem>
-                    </Select>
-                  </FormControl>
                 </Stack>
 
                 <Stack direction="row" spacing={3}>
@@ -150,7 +133,6 @@ export default function Settings() {
                       ),
                     }}
                   />
-
                   <TextField
                     label="Zip Code"
                     fullWidth
@@ -162,7 +144,6 @@ export default function Settings() {
                       ),
                     }}
                   />
-
                   <TextField
                     label="State"
                     fullWidth
@@ -188,7 +169,6 @@ export default function Settings() {
                       ),
                     }}
                   />
-
                   <TextField
                     label="Country"
                     fullWidth
@@ -200,7 +180,6 @@ export default function Settings() {
                       ),
                     }}
                   />
-
                   <TextField
                     label="Min days for subscription expiry alert"
                     fullWidth
@@ -219,15 +198,19 @@ export default function Settings() {
                   label="Enable business based username"
                 />
 
-                <Typography variant="body2" color="text.secondary">
-                  If enabled, business ID will be suffixed to username.
-                  This only applies to newly created users.
-                </Typography>
+                {/* SAVE BUTTON */}
+                <Button
+                  variant="contained"
+                  sx={{ mt: 3, backgroundColor: "#0C2548", width: 150 }}
+                  onClick={handleSaveSuperAdmin}
+                >
+                  Save Settings
+                </Button>
               </Stack>
             </Box>
           )}
 
-          {/* EMAIL / SMTP TAB */}
+          {/* EMAIL TAB */}
           {tab === "email" && (
             <Box>
               <Stack spacing={3}>
@@ -236,7 +219,7 @@ export default function Settings() {
                     <Typography variant="caption">Mail Driver</Typography>
                     <Select defaultValue="smtp" size="small">
                       <MenuItem value="smtp">SMTP</MenuItem>
-                      <MenuItem value="sendgrid">SendGrid</MenuItem>
+                      {/* <MenuItem value="sendgrid">SendGrid</MenuItem> */}
                     </Select>
                   </FormControl>
 
@@ -255,88 +238,59 @@ export default function Settings() {
                   <TextField label="From Name" fullWidth />
                 </Stack>
 
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Enable new business registration email"
-                />
-
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Enable new subscription email"
-                />
+                <FormControlLabel control={<Checkbox />} label="Enable new business registration email" />
+                <FormControlLabel control={<Checkbox />} label="Enable new subscription email" />
 
                 <Divider />
 
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Enable welcome email to new business"
-                />
+                <FormControlLabel control={<Checkbox />} label="Enable welcome email to new business" />
 
-                <Typography variant="subtitle2" sx={{ mt: 2 }}>
-                  Welcome Email Template:
-                </Typography>
-
+                <Typography variant="subtitle2">Welcome Email Template:</Typography>
                 <Typography variant="body2" color="text.secondary">
                   Available Tags: {"{business_name}, {owner_name}"}
                 </Typography>
 
-                <TextField label="Welcome email subject" fullWidth sx={{ mt: 1 }} />
+                <TextField label="Welcome email subject" fullWidth />
+
+                {/* SAVE BUTTON */}
+                <Button
+                  variant="contained"
+                  sx={{ mt: 3, backgroundColor: "#0C2548", width: 150 }}
+                  onClick={handleSaveEmail}
+                >
+                  Save Settings
+                </Button>
               </Stack>
             </Box>
           )}
 
-          {/* PAYMENT TAB (FINAL UPDATED WITH ADD BUTTON) */}
+          {/* PAYMENT TAB */}
           {tab === "payment" && (
             <Box>
-              {/* TOP BAR WITH ADD BUTTON */}
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 3 }}
-              >
-                <Typography variant="h6" fontWeight={700}>
-                  Payment Gateways
-                </Typography>
+              <Stack direction="row" justifyContent="space-between" sx={{ mb: 3 }}>
+                <Typography variant="h6" fontWeight={700}>Payment Gateways</Typography>
 
                 <Button
                   variant="contained"
                   sx={{ backgroundColor: "#0C2548", textTransform: "none" }}
                   onClick={() =>
-                    setEditingGateway({
-                      name: "",
-                      publicKey: "",
-                      clientId: "",
-                      secretKey: "",
-                    })
+                    setEditingGateway({ name: "", publicKey: "", clientId: "", secretKey: "" })
                   }
                 >
                   + Add Gateway
                 </Button>
               </Stack>
 
-              {/* EXISTING GATEWAYS LIST */}
+              {/* LIST */}
               <Stack spacing={2} sx={{ mb: 4 }}>
                 {gateways.map((gw) => (
                   <Paper
                     key={gw.id}
-                    elevation={0}
-                    sx={{
-                      p: 2,
-                      borderRadius: 2,
-                      border: "1px solid #E2E8F0",
-                    }}
+                    sx={{ p: 2, borderRadius: 2, border: "1px solid #E2E8F0" }}
                   >
-                    <Stack
-                      direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                    >
+                    <Stack direction="row" justifyContent="space-between">
                       <Stack>
-                        <Typography variant="subtitle1" fontWeight={700}>
-                          {gw.name}
-                        </Typography>
-
+                        <Typography fontWeight={700}>{gw.name}</Typography>
                         <Typography variant="body2" color="text.secondary">
                           {gw.publicKey || gw.clientId ? "Configured" : "Not Configured"}
                         </Typography>
@@ -346,7 +300,6 @@ export default function Settings() {
                         variant="outlined"
                         size="small"
                         onClick={() => setEditingGateway(gw)}
-                        sx={{ textTransform: "none" }}
                       >
                         Edit
                       </Button>
@@ -355,43 +308,27 @@ export default function Settings() {
                 ))}
               </Stack>
 
-              {/* ADD / EDIT FORM */}
+              {/* EDIT / ADD FORM */}
               {editingGateway && (
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    borderRadius: 2,
-                    border: "1px solid #E2E8F0",
-                  }}
-                >
+                <Paper sx={{ p: 3, borderRadius: 2, border: "1px solid #E2E8F0" }}>
                   <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-                    {editingGateway?.id
-                      ? `Update ${editingGateway.name}`
-                      : "Add Payment Gateway"}
+                    {editingGateway?.id ? `Update ${editingGateway.name}` : "Add Payment Gateway"}
                   </Typography>
 
                   <Stack spacing={3}>
                     <TextField
                       label="Gateway Name"
                       fullWidth
-                      value={editingGateway?.name || ""}
+                      value={editingGateway.name}
                       onChange={(e) =>
-                        setEditingGateway({
-                          ...editingGateway,
-                          name: e.target.value,
-                        })
+                        setEditingGateway({ ...editingGateway, name: e.target.value })
                       }
                     />
 
                     <TextField
                       label="Public / Client Key"
                       fullWidth
-                      value={
-                        editingGateway?.publicKey ||
-                        editingGateway?.clientId ||
-                        ""
-                      }
+                      value={editingGateway.publicKey || editingGateway.clientId || ""}
                       onChange={(e) =>
                         setEditingGateway({
                           ...editingGateway,
@@ -404,7 +341,7 @@ export default function Settings() {
                     <TextField
                       label="Secret Key"
                       fullWidth
-                      value={editingGateway?.secretKey || ""}
+                      value={editingGateway.secretKey}
                       onChange={(e) =>
                         setEditingGateway({
                           ...editingGateway,
@@ -415,40 +352,35 @@ export default function Settings() {
 
                     <Button
                       variant="contained"
-                      sx={{
-                        backgroundColor: "#0C2548",
-                        width: 150,
-                        textTransform: "none",
-                      }}
+                      sx={{ backgroundColor: "#0C2548", width: 150 }}
                       onClick={() => {
-                        if (editingGateway?.id) {
-                          // UPDATE EXISTING
+                        if (editingGateway.id) {
                           setGateways((prev) =>
-                            prev.map((g) =>
-                              g.id === editingGateway.id
-                                ? editingGateway
-                                : g
-                            )
+                            prev.map((g) => (g.id === editingGateway.id ? editingGateway : g))
                           );
                         } else {
-                          // ADD NEW
                           setGateways((prev) => [
                             ...prev,
-                            {
-                              ...editingGateway,
-                              id: prev.length + 1,
-                            },
+                            { ...editingGateway, id: prev.length + 1 },
                           ]);
                         }
-
                         setEditingGateway(null);
                       }}
                     >
-                      {editingGateway?.id ? "Update" : "Add Gateway"}
+                      {editingGateway.id ? "Update" : "Add Gateway"}
                     </Button>
                   </Stack>
                 </Paper>
               )}
+
+              {/* GLOBAL SAVE BUTTON */}
+              <Button
+                variant="contained"
+                sx={{ mt: 4, backgroundColor: "#0C2548", width: 150 }}
+                onClick={handleSavePayment}
+              >
+                Save Settings
+              </Button>
             </Box>
           )}
         </Box>

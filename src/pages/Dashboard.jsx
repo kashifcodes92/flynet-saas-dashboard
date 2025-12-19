@@ -26,7 +26,7 @@ const stats = [
   },
   {
     id: "pending",
-    label: "Pending Registration",
+    label: "Inactive Businesses",
     value: "01",
     icon: "/assets/icons/pending.svg",
     route: "/all-business?filter=pending",

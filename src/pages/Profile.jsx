@@ -1,4 +1,3 @@
-// src/pages/Profile.jsx
 import React from "react";
 import {
   Box,
@@ -8,21 +7,30 @@ import {
   TextField,
   Button,
   Divider,
+  Avatar,
+  Stack,
 } from "@mui/material";
 
 export default function Profile() {
   return (
-    <Box>
-
+    <Box sx={{ px: { xs: 1, sm: 2 }, pb: 4 }}>
       {/* PAGE TITLE */}
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>
+      <Typography
+        sx={{
+          fontSize: { xs: 18, sm: 22 },
+          fontWeight: 700,
+          color: "#0C2548",
+          mb: 3,
+        }}
+      >
         My Profile
       </Typography>
 
       {/* CHANGE PASSWORD */}
       <Paper
+        elevation={0}
         sx={{
-          p: 3,
+          p: { xs: 2, sm: 3 },
           borderRadius: 2,
           border: "1px solid #E5E7EB",
           mb: 3,
@@ -33,29 +41,29 @@ export default function Profile() {
         </Typography>
 
         <Grid container spacing={2}>
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} md={4}>
             <TextField
               size="small"
               fullWidth
-              label="Current password"
+              label="Current Password"
               type="password"
             />
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} md={4}>
             <TextField
               size="small"
               fullWidth
-              label="New password"
+              label="New Password"
               type="password"
             />
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid item xs={12} md={4}>
             <TextField
               size="small"
               fullWidth
-              label="Confirm new password"
+              label="Confirm New Password"
               type="password"
             />
           </Grid>
@@ -68,45 +76,76 @@ export default function Profile() {
                 backgroundColor: "#0C2548",
                 textTransform: "none",
                 borderRadius: 2,
+                px: 4,
               }}
             >
-              Update
+              Update Password
             </Button>
           </Grid>
         </Grid>
       </Paper>
 
-      {/* EDIT PROFILE + PROFILE PHOTO */}
+      {/* PROFILE SECTION */}
       <Grid container spacing={3}>
-        {/* Edit Profile */}
+        {/* PROFILE DETAILS */}
         <Grid item xs={12} md={8}>
           <Paper
+            elevation={0}
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               borderRadius: 2,
               border: "1px solid #E5E7EB",
+              height: "100%",
             }}
           >
             <Typography fontWeight={600} sx={{ mb: 2 }}>
-              Edit Profile
+              Profile Information
             </Typography>
 
             <Grid container spacing={2}>
               <Grid item xs={12} sm={4}>
-                <TextField size="small" fullWidth label="Prefix" defaultValue="Mr." />
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Prefix"
+                  defaultValue="Mr."
+                />
               </Grid>
+
               <Grid item xs={12} sm={4}>
-                <TextField size="small" fullWidth label="First Name" defaultValue="Super" />
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="First Name"
+                  defaultValue="Super"
+                />
               </Grid>
+
               <Grid item xs={12} sm={4}>
-                <TextField size="small" fullWidth label="Last Name" defaultValue="Admin" />
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Last Name"
+                  defaultValue="Admin"
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" fullWidth label="Email" defaultValue="superadmin@example.com" />
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Email"
+                  defaultValue="superadmin@example.com"
+                />
               </Grid>
+
               <Grid item xs={12} sm={6}>
-                <TextField size="small" fullWidth label="Language" defaultValue="English" />
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Preferred Language"
+                  defaultValue="English"
+                />
               </Grid>
 
               <Grid item xs={12} textAlign="right">
@@ -117,50 +156,72 @@ export default function Profile() {
                     backgroundColor: "#0C2548",
                     textTransform: "none",
                     borderRadius: 2,
+                    px: 4,
                   }}
                 >
-                  Update
+                  Save Changes
                 </Button>
               </Grid>
             </Grid>
           </Paper>
         </Grid>
 
-        {/* Profile Photo */}
+        {/* PROFILE PHOTO */}
         <Grid item xs={12} md={4}>
           <Paper
+            elevation={0}
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               borderRadius: 2,
               border: "1px solid #E5E7EB",
+              height: "100%",
             }}
           >
             <Typography fontWeight={600} sx={{ mb: 2 }}>
               Profile Photo
             </Typography>
 
-            <Typography variant="body2" sx={{ mb: 1 }}>
-              Upload image:
-            </Typography>
+            <Stack spacing={2} alignItems="center">
+              <Avatar
+                sx={{
+                  width: 96,
+                  height: 96,
+                  bgcolor: "#E5E7EB",
+                  fontSize: 32,
+                  color: "#0C2548",
+                }}
+              >
+                SA
+              </Avatar>
 
-            <input type="file" />
+              <Typography variant="body2" color="text.secondary">
+                JPG or PNG, max size 5MB
+              </Typography>
 
-            <Typography variant="caption" sx={{ mt: 1, display: "block" }}>
-              Max file size: 5MB
-            </Typography>
+              <Button
+                variant="outlined"
+                component="label"
+                sx={{
+                  textTransform: "none",
+                  borderRadius: 2,
+                }}
+              >
+                Upload Photo
+                <input hidden type="file" accept="image/*" />
+              </Button>
 
-            <Box textAlign="right" sx={{ mt: 2 }}>
               <Button
                 variant="contained"
                 sx={{
                   backgroundColor: "#0C2548",
                   textTransform: "none",
                   borderRadius: 2,
+                  width: "100%",
                 }}
               >
-                Update
+                Update Photo
               </Button>
-            </Box>
+            </Stack>
           </Paper>
         </Grid>
       </Grid>

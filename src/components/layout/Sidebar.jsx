@@ -10,7 +10,6 @@ import {
   ListItemText,
   Tooltip,
   Divider,
-  useTheme,
   useMediaQuery,
 } from "@mui/material";
 
@@ -37,19 +36,13 @@ export default function Sidebar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const theme = useTheme();
 
-  // Breakpoints
-  const isMobile = useMediaQuery("(max-width:600px)");
-  const isTablet = useMediaQuery("(min-width:600px) and (max-width:899px)");
+  const isDesktop = useMediaQuery("(min-width:900px)");
 
-  // Auto-collapse below 900px
-  const autoCollapsed = isMobile || isTablet ? true : isCollapsed;
+  // ✅ Desktop can collapse, mobile always expanded
+  const effectiveCollapsed = isDesktop ? isCollapsed : false;
+  const effectiveWidth = effectiveCollapsed ? collapsedWidth : drawerWidth;
 
-  // Width depending on collapsed/expanded state
-  const effectiveWidth = autoCollapsed ? collapsedWidth : drawerWidth;
-
-  // Menu list
   const MenuItems = [
     { label: "Dashboard", path: "/dashboard", icon: <DashboardOutlinedIcon /> },
     { label: "All Business", path: "/all-business", icon: <BusinessCenterOutlinedIcon /> },
@@ -68,91 +61,63 @@ export default function Sidebar({
     <Box
       sx={{
         height: "100%",
-        bgcolor: "#ffffff",
+        bgcolor: "#fff",
         borderRight: "1px solid #E5E7EB",
         display: "flex",
         flexDirection: "column",
-        overflowY: "auto",
-        overflowX: "hidden",
-        px: autoCollapsed ? 0.5 : 2,
-        pt: 2,
+        px: effectiveCollapsed ? 0.5 : 2,
+        pt: isDesktop ? 2 : "74px",
       }}
     >
-      {/* ----------------------------------------------------- */}
-      {/* LOGO + COLLAPSE BUTTON */}
-      {/* ----------------------------------------------------- */}
-      <Box
-        sx={{
-          width: "100%",
-          display: "flex",
-          flexDirection: autoCollapsed ? "column" : "row",
-          alignItems: "center",
-          justifyContent: autoCollapsed ? "center" : "space-between",
-          mb: 3,
-          transition: "all 0.2s ease",
-        }}
-      >
-        {/* LOGO */}
+      {/* LOGO + COLLAPSE (DESKTOP ONLY) */}
+      {isDesktop && (
         <Box
           sx={{
-            cursor: "pointer",
-            justifyContent: "center",
-            alignItems: "center",
             display: "flex",
-            width: autoCollapsed ? "100%" : "auto",
-            mb: autoCollapsed ? 1.2 : 0,
+            alignItems: "center",
+            justifyContent: effectiveCollapsed ? "center" : "space-between",
+            mb: 3,
           }}
-          onClick={() => navigate("/dashboard")}
         >
-          <img
-            src={autoCollapsed ? "/assets/short-logo.png" : "/assets/flynet-logo.png"}
-            alt="Flynet Logo"
-            style={{
-              height: autoCollapsed ? 40 : 36,
-              maxWidth: autoCollapsed ? 40 : 160,
-              objectFit: "contain",
-              transition: "all 0.16s ease",
-            }}
-          />
-        </Box>
-
-        {/* COLLAPSE BUTTON — ONLY SHOW ON >= 900px */}
-        {!isMobile && !isTablet && !autoCollapsed && (
-          <IconButton onClick={() => setIsCollapsed(true)} sx={{ color: "#0C2548" }}>
-            <MenuIcon />
-          </IconButton>
-        )}
-
-        {/* EXPAND BUTTON — ONLY SHOW ON >= 900px */}
-        {!isMobile && !isTablet && autoCollapsed && (
-          <IconButton
-            onClick={() => setIsCollapsed(false)}
-            sx={{
-              bgcolor: "#ffffff",
-              border: "1px solid rgba(12,37,72,0.08)",
-              width: 36,
-              height: 36,
-              transition: "all 0.16s ease",
-            }}
+          <Box
+            sx={{ cursor: "pointer" }}
+            onClick={() => navigate("/dashboard")}
           >
-            <ChevronLeftIcon sx={{ transform: "rotate(180deg)" }} />
-          </IconButton>
-        )}
-      </Box>
+            <img
+              src={
+                effectiveCollapsed
+                  ? "/assets/short-logo.png"
+                  : "/assets/flynet-logo.png"
+              }
+              alt="Flynet Logo"
+              style={{
+                height: 36,
+                maxWidth: effectiveCollapsed ? 40 : 160,
+              }}
+            />
+          </Box>
+
+          {!effectiveCollapsed ? (
+            <IconButton onClick={() => setIsCollapsed(true)}>
+              <MenuIcon />
+            </IconButton>
+          ) : (
+            <IconButton onClick={() => setIsCollapsed(false)}>
+              <ChevronLeftIcon sx={{ transform: "rotate(180deg)" }} />
+            </IconButton>
+          )}
+        </Box>
+      )}
 
       <Divider />
 
-      {/* ----------------------------------------------------- */}
-      {/* MENU ITEMS */}
-      {/* ----------------------------------------------------- */}
+      {/* MENU — ALWAYS RENDER */}
       <List sx={{ mt: 1 }}>
         {MenuItems.map((item, i) => {
           const active = location.pathname === item.path;
 
-          // ---------------------
-          // COLLAPSED SIDEBAR MODE
-          // ---------------------
-          if (autoCollapsed) {
+          // COLLAPSED (DESKTOP ONLY)
+          if (effectiveCollapsed) {
             return (
               <Tooltip key={i} title={item.label} placement="right">
                 <ListItemButton
@@ -162,17 +127,13 @@ export default function Sidebar({
                     height: 56,
                     justifyContent: "center",
                     borderRadius: "10px",
-                    backgroundColor: active ? "#0C2548" : "transparent",
-                    "&:hover": {
-                      backgroundColor: active ? "#0C2548" : "rgba(12,37,72,0.08)",
-                    },
+                    bgcolor: active ? "#0C2548" : "transparent",
                   }}
                 >
                   <ListItemIcon
                     sx={{
                       minWidth: 0,
-                      color: active ? "#ffffff" : "#0C2548",
-                      "& svg": { fontSize: 22 },
+                      color: active ? "#fff" : "#0C2548",
                     }}
                   >
                     {item.icon}
@@ -182,29 +143,26 @@ export default function Sidebar({
             );
           }
 
-          // ---------------------
-          // EXPANDED SIDEBAR MODE
-          // ---------------------
+          // EXPANDED (DESKTOP + MOBILE)
           return (
             <ListItemButton
               key={i}
-              onClick={() => navigate(item.path)}
+              onClick={() => {
+                navigate(item.path);
+                if (!isDesktop) handleDrawerToggle(); // ✅ auto close on mobile
+              }}
               sx={{
                 mb: 1,
                 height: 48,
                 px: 2,
                 borderRadius: "10px",
-                backgroundColor: active ? "#0C2548" : "transparent",
-                "&:hover": {
-                  backgroundColor: active ? "#0C2548" : "rgba(12,37,72,0.08)",
-                },
+                bgcolor: active ? "#0C2548" : "transparent",
               }}
             >
               <ListItemIcon
                 sx={{
-                  color: active ? "#ffffff" : "#0C2548",
-                  minWidth: "34px",
-                  "& svg": { fontSize: 20 },
+                  color: active ? "#fff" : "#0C2548",
+                  minWidth: 34,
                 }}
               >
                 {item.icon}
@@ -215,7 +173,7 @@ export default function Sidebar({
                 primaryTypographyProps={{
                   fontSize: 14,
                   fontWeight: active ? 600 : 400,
-                  color: active ? "#ffffff" : "#0C2548",
+                  color: active ? "#fff" : "#0C2548",
                 }}
               />
             </ListItemButton>
@@ -232,40 +190,41 @@ export default function Sidebar({
   // -------------------------------
   return (
     <>
-      {/* MOBILE SIDEBAR (overlay) */}
-      <Drawer
-        variant="temporary"
-        open={isMobile && mobileOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{ keepMounted: true }}
-        sx={{
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-            zIndex: 2000,
-          },
-        }}
-      >
-        {drawerContent}
-      </Drawer>
+      {/* MOBILE / TABLET */}
+      {!isDesktop && (
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={handleDrawerToggle}
+          ModalProps={{ keepMounted: true }}
+          sx={{
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              zIndex: 2000,
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      )}
 
-      {/* ALWAYS-VISIBLE SIDEBAR (desktop + tablet + 599px range) */}
-      <Drawer
-        variant="permanent"
-        open
-        sx={{
-          display: "block", // NEVER hide across breakpoints
-          "& .MuiDrawer-paper": {
-            width: effectiveWidth,
-            transition: "width 0.2s ease",
-            overflowX: "hidden",
-            boxSizing: "border-box",
-            zIndex: 2000,
-          },
-        }}
-      >
-        {drawerContent}
-      </Drawer>
+      {/* DESKTOP */}
+      {isDesktop && (
+        <Drawer
+          variant="permanent"
+          open
+          sx={{
+            "& .MuiDrawer-paper": {
+              width: effectiveWidth,
+              transition: "width 0.2s ease",
+              overflowX: "hidden",
+              zIndex: 2000,
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      )}
     </>
   );
 }

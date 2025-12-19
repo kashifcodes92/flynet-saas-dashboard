@@ -1,163 +1,279 @@
-// src/pages/Reports.jsx
 import React from "react";
-import { 
-  Box, Typography, Paper, Grid, Stack, Divider 
+import {
+  Box,
+  Typography,
+  Grid,
+  Paper,
+  Divider,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Stack,
+  Skeleton,
 } from "@mui/material";
 
-// MUI Icons
+// Icons
 import BusinessIcon from "@mui/icons-material/Business";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import BlockIcon from "@mui/icons-material/Block";
-import PendingActionsIcon from "@mui/icons-material/PendingActions";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
+import CameraAltIcon from "@mui/icons-material/CameraAlt";
 
 export default function Reports() {
-  // Mock stats — replace with API later
-  const stats = {
-    total: 128,
-    active: 97,
-    deactivated: 18,
-    pending: 13,
-    totalIncome: 542300.5,
-    lastUpdated: "2025-12-07 14:32",
-  };
-
-  const currencyCode = "USD";
-
-  const cards = [
+  /* ---------------- KPI DATA (UI ONLY) ---------------- */
+  const kpis = [
     {
-      id: "total",
-      label: "Total Businesses",
-      value: stats.total,
-      icon: <BusinessIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#0C2548" }} />,
+      label: "Registered Businesses",
+      value: 40,
+      icon: <BusinessIcon />,
+      color: "#1E3A8A",
     },
     {
-      id: "active",
       label: "Active Businesses",
-      value: stats.active,
-      icon: <CheckCircleIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#16A34A" }} />,
+      value: 32,
+      icon: <CheckCircleIcon />,
+      color: "#10B981",
     },
     {
-      id: "deactivated",
-      label: "Deactivated Businesses",
-      value: stats.deactivated,
-      icon: <BlockIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#DC2626" }} />,
+      label: "Inactive Businesses",
+      value: 8,
+      icon: <BlockIcon />,
+      color: "#EF4444",
     },
     {
-      id: "pending",
-      label: "Pending Businesses",
-      value: stats.pending,
-      icon: <PendingActionsIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#D97706" }} />,
-    },
-    {
-      id: "income",
       label: "Total Income",
-      value: new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency: currencyCode,
-      }).format(stats.totalIncome),
-      icon: <AttachMoneyIcon sx={{ fontSize: { xs: 18, sm: 22 }, color: "#17A34A" }} />,
+      value: "$12,450",
+      icon: <AttachMoneyIcon />,
+      color: "#22C55E",
+    },
+    {
+      label: "Total Cameras",
+      value: 105,
+      icon: <CameraAltIcon />,
+      color: "#14B8A6",
     },
   ];
 
+  const packageIncome = [
+    { name: "Basic", businesses: 12, income: "$1,200" },
+    { name: "Pro", businesses: 15, income: "$4,500" },
+    { name: "Enterprise", businesses: 5, income: "$6,750" },
+  ];
+
   return (
-    <Box>
-      {/* HEADER */}
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
-        Reports Overview
+    <Box sx={{ px: { xs: 1, sm: 2 }, pb: 4 }}>
+      {/* PAGE TITLE */}
+      <Typography
+        sx={{
+          fontSize: { xs: 18, sm: 22 },
+          fontWeight: 700,
+          color: "#0C2548",
+          mb: 2,
+        }}
+      >
+        Reports
       </Typography>
 
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Business summary & income — quick snapshot for Super Admin
-      </Typography>
-
-      {/* RESPONSIVE KPI GRID */}
+      {/* KPI CARDS */}
       <Grid container spacing={2}>
-        {cards.map((c) => (
-          <Grid item xs={12} sm={6} md={3} key={c.id}>
+        {kpis.map((kpi, i) => (
+          <Grid item xs={12} sm={6} md={4} lg={2.4} key={i}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 1.5, sm: 2 },
+                height: "100%",
                 borderRadius: 2,
                 border: "1px solid #E8EDF2",
-                height: "100%",
+                display: "flex",
+                overflow: "hidden",
               }}
             >
-              <Stack
-                direction="row"
-                spacing={{ xs: 1.5, sm: 2 }}
-                alignItems="center"
+              {/* ICON STRIP */}
+              <Box
+                sx={{
+                  width: 56,
+                  bgcolor: kpi.color,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#fff",
+                }}
               >
-                {/* ICON CONTAINER */}
-                <Box
+                {kpi.icon}
+              </Box>
+
+              {/* CONTENT */}
+              <Box sx={{ p: 2 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: "#6B7280", mb: 0.5 }}
+                >
+                  {kpi.label}
+                </Typography>
+
+                <Typography
                   sx={{
-                    width: { xs: 32, sm: 40 },
-                    height: { xs: 32, sm: 40 },
-                    borderRadius: "8px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    bgcolor: "#F6F8FB",
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: "#0C2548",
                   }}
                 >
-                  {c.icon}
-                </Box>
-
-                {/* TEXT */}
-                <Stack spacing={0.2}>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" } }}
-                  >
-                    {c.label}
-                  </Typography>
-
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    sx={{
-                      fontSize: { xs: "1.1rem", sm: "1.25rem" },
-                      color: "#0C2548",
-                    }}
-                  >
-                    {c.value}
-                  </Typography>
-
-                  {c.id === "income" && (
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ fontSize: { xs: "0.65rem", sm: "0.75rem" } }}
-                    >
-                      Currency: {currencyCode}
-                    </Typography>
-                  )}
-                </Stack>
-              </Stack>
+                  {kpi.value}
+                </Typography>
+              </Box>
             </Paper>
           </Grid>
         ))}
       </Grid>
 
-      <Divider sx={{ my: 4 }} />
-
-      {/* FOOTER */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        justifyContent="space-between"
-        spacing={1}
+      {/* STATISTICS SECTION */}
+      <Paper
+        elevation={0}
+        sx={{
+          mt: 4,
+          borderRadius: 2,
+          border: "1px solid #E8EDF2",
+        }}
       >
-        <Typography variant="body2" color="text.secondary">
-          Last updated: {stats.lastUpdated}
-        </Typography>
+        <Box sx={{ p: 2 }}>
+          <Typography fontWeight={600}>Statistics</Typography>
+        </Box>
 
-        <Typography variant="body2" color="text.secondary">
-          Detailed analytics coming soon (charts, filters, exports).
-        </Typography>
-      </Stack>
+        <Divider />
+
+        <Grid container>
+          {/* LEFT — CHART SKELETONS */}
+          <Grid
+            item
+            xs={12}
+            md={6}
+            sx={{
+              p: 2,
+              borderRight: { md: "1px solid #E8EDF2" },
+            }}
+          >
+            <Typography fontWeight={600} sx={{ mb: 2 }}>
+              Business & Camera Statistics
+            </Typography>
+
+            <Paper
+              elevation={0}
+              sx={{
+                borderRadius: 2,
+                bgcolor: "#F8FAFC",
+                p: 2,
+              }}
+            >
+              <Grid container spacing={3}>
+                {/* DONUT PLACEHOLDER */}
+                <Grid item xs={12} sm={6}>
+                  <Stack alignItems="center" spacing={1}>
+                    <Skeleton
+                      variant="circular"
+                      width={120}
+                      height={120}
+                    />
+                    <Skeleton width={120} height={16} />
+                    <Skeleton width={80} height={14} />
+                  </Stack>
+                </Grid>
+
+                {/* SECOND DONUT PLACEHOLDER */}
+                <Grid item xs={12} sm={6}>
+                  <Stack alignItems="center" spacing={1}>
+                    <Skeleton
+                      variant="circular"
+                      width={120}
+                      height={120}
+                    />
+                    <Skeleton width={120} height={16} />
+                    <Skeleton width={80} height={14} />
+                  </Stack>
+                </Grid>
+
+                {/* BAR CHART PLACEHOLDER */}
+                <Grid item xs={12}>
+                  <Stack spacing={1}>
+                    {[1, 2, 3, 4].map((i) => (
+                      <Skeleton
+                        key={i}
+                        variant="rectangular"
+                        height={12}
+                        sx={{ borderRadius: 1 }}
+                      />
+                    ))}
+                  </Stack>
+                </Grid>
+              </Grid>
+
+              <Typography
+                variant="caption"
+                sx={{
+                  display: "block",
+                  textAlign: "center",
+                  color: "#94A3B8",
+                  mt: 2,
+                }}
+              >
+                Charts will appear once analytics data is available
+              </Typography>
+            </Paper>
+          </Grid>
+
+          {/* RIGHT — PACKAGE TABLE */}
+          <Grid item xs={12} md={6} sx={{ p: 2 }}>
+            <Typography fontWeight={600} sx={{ mb: 2 }}>
+              Package-Wise Income
+            </Typography>
+
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Package Name</TableCell>
+                    <TableCell align="center">
+                      Active Businesses
+                    </TableCell>
+                    <TableCell align="right">
+                      Total Income
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {packageIncome.map((row, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{row.name}</TableCell>
+                      <TableCell align="center">
+                        {row.businesses}
+                      </TableCell>
+                      <TableCell align="right">
+                        {row.income}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600 }}>
+                      Total
+                    </TableCell>
+                    <TableCell />
+                    <TableCell
+                      align="right"
+                      sx={{ fontWeight: 600 }}
+                    >
+                      $12,450
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Grid>
+        </Grid>
+      </Paper>
     </Box>
   );
 }

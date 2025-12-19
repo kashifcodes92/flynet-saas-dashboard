@@ -14,8 +14,10 @@ import {
   Stack,
   Divider,
   useTheme,
+  useMediaQuery,
 } from "@mui/material";
 
+import MenuIcon from "@mui/icons-material/Menu";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -25,10 +27,14 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
 
-const Header = ({ drawerWidth }) => {
+const Header = ({ drawerWidth, handleDrawerToggle }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const theme = useTheme();
+
+  // <900px = mobile/tablet
+  const isDesktop = useMediaQuery("(min-width:900px)");
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   const languages = [
     { code: "en-US", name: "EN-US", image: "/assets/flags/us.png" },
@@ -38,8 +44,6 @@ const Header = ({ drawerWidth }) => {
 
   const [language, setLanguage] = useState("en-US");
   const [profileAnchor, setProfileAnchor] = useState(null);
-
-  const isMenuOpen = Boolean(profileAnchor);
 
   const handleProfileMenuOpen = (e) => setProfileAnchor(e.currentTarget);
   const handleProfileMenuClose = () => setProfileAnchor(null);
@@ -68,11 +72,11 @@ const Header = ({ drawerWidth }) => {
       anchorEl={profileAnchor}
       anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       transformOrigin={{ vertical: "top", horizontal: "right" }}
-      open={isMenuOpen}
+      open={Boolean(profileAnchor)}
       onClose={handleProfileMenuClose}
       PaperProps={{
         elevation: 4,
-        sx: { borderRadius: 2, mt: 1, minWidth: 220, p: 0 },
+        sx: { borderRadius: 2, mt: 1, minWidth: 220 },
       }}
     >
       <Box sx={{ px: 2, py: 1 }}>
@@ -106,22 +110,35 @@ const Header = ({ drawerWidth }) => {
         sx={{
           zIndex: (t) => t.zIndex.drawer + 2,
           backgroundColor: "transparent",
-          color: "inherit",
-          backdropFilter: "blur(3px)",
+          backdropFilter: "blur(4px)",
         }}
       >
         <Toolbar
           sx={{
-            justifyContent: "space-between",
             minHeight: 74,
             pr: 3,
-            ml: { sm: `${drawerWidth}px` },
+            pl: 2,
+            // Offset ONLY on desktop
+            ml: isDesktop ? `${drawerWidth}px` : 0,
+            display: "flex",
+            justifyContent: "space-between",
           }}
         >
-          <Box />
+          {/* LEFT SIDE — HAMBURGER (<900px ONLY) */}
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            {!isDesktop && (
+              <IconButton
+                onClick={handleDrawerToggle}
+                sx={{ color: "#0C2548" }}
+              >
+                <MenuIcon />
+              </IconButton>
+            )}
+          </Box>
 
+          {/* RIGHT SIDE */}
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            {/* Language Selector */}
+            {/* 🌍 Language Selector */}
             <FormControl size="small">
               <Select
                 value={language}
@@ -132,16 +149,19 @@ const Header = ({ drawerWidth }) => {
                   borderRadius: 2,
                   px: 1,
                   py: 0.25,
-                  minWidth: 120,
+                  minWidth: isMobile ? 48 : 120,
                   "& .MuiSelect-select": {
                     display: "flex",
                     alignItems: "center",
-                    gap: 1,
+                    justifyContent: isMobile ? "center" : "flex-start",
+                    gap: isMobile ? 0 : 1,
                   },
                 }}
                 renderValue={(value) => {
                   const lang = languages.find((l) => l.code === value);
-                  return (
+                  return isMobile ? (
+                    <Flag src={lang?.image} alt={lang?.name} />
+                  ) : (
                     <Stack direction="row" spacing={1}>
                       <Flag src={lang?.image} alt={lang?.name} />
                       <Typography fontSize={13}>{lang?.name}</Typography>
@@ -151,9 +171,11 @@ const Header = ({ drawerWidth }) => {
               >
                 {languages.map((lang) => (
                   <MenuItem key={lang.code} value={lang.code}>
-                    <Stack direction="row" spacing={1}>
+                    <Stack direction="row" spacing={1} alignItems="center">
                       <Flag src={lang.image} alt={lang.name} />
-                      <Typography fontSize={13}>{lang.name}</Typography>
+                      {!isMobile && (
+                        <Typography fontSize={13}>{lang.name}</Typography>
+                      )}
                     </Stack>
                   </MenuItem>
                 ))}
@@ -167,19 +189,18 @@ const Header = ({ drawerWidth }) => {
               </Badge>
             </IconButton>
 
-            {/* Profile Icon */}
+            {/* Profile */}
             <IconButton onClick={handleProfileMenuOpen}>
               <AccountCircle />
             </IconButton>
 
-            {/* Red Logout Button */}
+            {/* Logout */}
             <IconButton
               onClick={logout}
               sx={{
                 backgroundColor: "#ff4d4f",
                 color: "#fff",
                 "&:hover": { backgroundColor: "#e03f3f" },
-                boxShadow: "0 3px 10px rgba(255,77,79,0.2)",
               }}
             >
               <LogoutIcon />

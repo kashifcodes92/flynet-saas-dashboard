@@ -1,5 +1,5 @@
 // src/pages/Packages.jsx
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
   Card,
@@ -11,25 +11,77 @@ import {
   IconButton,
   Divider,
   Grid,
-  useMediaQuery,
 } from "@mui/material";
 
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
+import PeopleOutlineOutlinedIcon from "@mui/icons-material/PeopleOutlineOutlined";
 import { useNavigate } from "react-router-dom";
 
 export default function Packages() {
   const navigate = useNavigate();
-  const isMobile = useMediaQuery("(max-width:600px)");
+
+  // UI STATE (mock, API-ready)
+  const [packages, setPackages] = useState([
+    {
+      id: 1,
+      title: "Starter Package",
+      price: "$199.99 / 1 Year",
+      cameras: 10,
+      users: 10,
+      description: "Basic package for small businesses",
+      active: true,
+    },
+    {
+      id: 2,
+      title: "Premium Package",
+      price: "$50 / 1 Month",
+      cameras: 50,
+      users: 50,
+      description: "Advanced package for growing businesses",
+      active: true,
+    },
+    {
+      id: 3,
+      title: "Anual Package",
+      price: "$500 / 6 Months",
+      cameras: 10,
+      users: 10,
+      description: "yearly package",
+      active: true,
+    },
+    {
+      id: 4,
+      title: "1cam package",
+      price: "$10 / 1 Month",
+      cameras: 1,
+      users: 1,
+      description: "1 cam package",
+      active: true,
+    },
+    {
+      id: 5,
+      title: "Interval test",
+      price: "$2600 / 1 Month",
+      cameras: 5,
+      users: 10,
+      description: "test",
+      active: true,
+    },
+  ]);
+
+  const toggleStatus = (id) => {
+    setPackages((prev) =>
+      prev.map((pkg) =>
+        pkg.id === id ? { ...pkg, active: !pkg.active } : pkg
+      )
+    );
+  };
 
   return (
-    <Box
-      sx={{
-        pt: "72px",              // ✅ FIX: pushes content below fixed header
-        px: { xs: 2, sm: 3 },
-      }}
-    >
-      {/* ---------- PAGE HEADER ---------- */}
+    <Box sx={{ pt: "72px", px: { xs: 2, sm: 3 } }}>
+      {/* HEADER */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
@@ -38,7 +90,7 @@ export default function Packages() {
         sx={{ mb: 3 }}
       >
         <Box>
-          <Typography variant="h5" fontWeight="700">
+          <Typography variant="h5" fontWeight={700}>
             Packages
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -54,173 +106,99 @@ export default function Packages() {
             borderRadius: 2,
             textTransform: "none",
             px: 3,
-            alignSelf: { xs: "stretch", sm: "auto" }, // ✅ mobile-friendly
           }}
         >
           Add
         </Button>
       </Stack>
 
-      {/* ---------- PACKAGES GRID ---------- */}
+      {/* GRID */}
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={6} md={4}>
-          <PackageCard
-            title="Starter - Free"
-            status="Active"
-            features={[
-              "1 Business Locations",
-              "2 Users",
-              "30 Products",
-              "30 Invoices",
-              "10 Trial Days",
-              "Essentials Module",
-              "WooCommerce Module",
-            ]}
-            priceText="Free for 1 Months"
-            footer="Give it a test drive…"
-            onClick={() => navigate("/package-subscription")}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={4}>
-          <PackageCard
-            title="Regular"
-            status="Active"
-            features={[
-              "Unlimited Business Locations",
-              "Unlimited Users",
-              "Unlimited Products",
-              "Unlimited Invoices",
-              "10 Trial Days",
-              "Repair Module",
-            ]}
-            priceText="$ 199.99 / 1 Months"
-            footer="For Small Shops"
-            onClick={() => navigate("/package-subscription")}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={4}>
-          <PackageCard
-            title="Unlimited"
-            status="Active"
-            features={[
-              "Unlimited Business Locations",
-              "Unlimited Users",
-              "Unlimited Products",
-              "Unlimited Invoices",
-              "10 Trial Days",
-            ]}
-            priceText="$ 599.99 / 1 Months"
-            footer="For Large Business"
-            onClick={() => navigate("/package-subscription")}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6} md={4}>
-          <PackageCard
-            title="Business"
-            status="Inactive"
-            inactive
-            features={[
-              "10 Business Locations",
-              "50 Users",
-              "15000 Products",
-              "1000 Invoices",
-              "10 Trial Days",
-            ]}
-            priceText="$ 259.99 / 1 Months"
-            footer="For Small & Growing Shops…"
-            onClick={() => navigate("/package-subscription")}
-          />
-        </Grid>
+        {packages.map((pkg) => (
+          <Grid item xs={12} sm={6} md={4} key={pkg.id}>
+            <PackageCard
+              data={pkg}
+              onToggle={() => toggleStatus(pkg.id)}
+            />
+          </Grid>
+        ))}
       </Grid>
     </Box>
   );
 }
 
 /* ---------- CARD ---------- */
-function PackageCard({
-  title,
-  status,
-  features,
-  priceText,
-  footer,
-  inactive,
-  onClick,
-}) {
-  const borderColor = inactive ? "#FF4D4D" : "#1BC744";
+function PackageCard({ data, onToggle }) {
+  const { title, price, cameras, users, description, active } = data;
 
   return (
     <Card
-      onClick={onClick}
       elevation={0}
       sx={{
-        height: "100%",
-        cursor: "pointer",
         borderRadius: 3,
         border: "1px solid #E1E7EF",
-        transition: "0.2s",
-        "&:hover": {
-          boxShadow: "0 6px 20px rgba(0, 0, 0, 0.12)",
-        },
+        overflow: "hidden",
       }}
     >
+      {/* TOP STRIP */}
       <Box
         sx={{
           height: 4,
-          backgroundColor: borderColor,
-          borderRadius: "12px 12px 0 0",
+          bgcolor: active ? "#22C55E" : "#EF4444",
         }}
       />
 
-      <CardContent>
-        <Stack
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-          spacing={1}
-        >
-          <Typography fontWeight="700">{title}</Typography>
+      <CardContent sx={{ p: 2.5 }}>
+        {/* TITLE ROW */}
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <Typography fontWeight={700}>{title}</Typography>
 
           <Chip
-            label={status}
+            label={active ? "Active" : "Inactive"}
             size="small"
+            clickable
+            onClick={onToggle}
             sx={{
-              backgroundColor: inactive ? "#FFD6D6" : "#D2F7DF",
-              color: inactive ? "#C62828" : "#16A34A",
+              bgcolor: active ? "#DCFCE7" : "#FEE2E2",
+              color: active ? "#16A34A" : "#DC2626",
               height: 22,
+              cursor: "pointer",
             }}
           />
 
-          <IconButton size="small">
-            <EditIcon sx={{ fontSize: 16 }} />
-          </IconButton>
-          <IconButton size="small">
-            <DeleteIcon sx={{ fontSize: 16 }} />
-          </IconButton>
+          <Box sx={{ ml: "auto" }}>
+            <IconButton size="small">
+              <EditIcon fontSize="small" />
+            </IconButton>
+            <IconButton size="small">
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Box>
         </Stack>
 
-        <Stack spacing={0.4} sx={{ my: 2 }} alignItems="center">
-          {features.map((f, i) => (
-            <Typography key={i} sx={{ fontSize: 13 }}>
-              {f}
-            </Typography>
-          ))}
+        {/* FEATURES */}
+        <Stack direction="row" spacing={2} sx={{ my: 1.5 }}>
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <VideocamOutlinedIcon fontSize="small" />
+            <Typography fontSize={13}>Cameras: {cameras}</Typography>
+          </Stack>
+
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <PeopleOutlineOutlinedIcon fontSize="small" />
+            <Typography fontSize={13}>Users: {users}</Typography>
+          </Stack>
         </Stack>
 
-        <Typography
-          fontWeight="700"
-          textAlign="center"
-          sx={{ fontSize: 18 }}
-        >
-          {priceText}
+        {/* PRICE */}
+        <Typography fontWeight={700} sx={{ fontSize: 18, mb: 1 }}>
+          {price}
         </Typography>
 
         <Divider sx={{ my: 1 }} />
 
-        <Typography textAlign="center" sx={{ fontSize: 12 }}>
-          {footer}
+        {/* FOOTER */}
+        <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13 }}>
+          {description}
         </Typography>
       </CardContent>
     </Card>

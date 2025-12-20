@@ -36,10 +36,8 @@ export default function Sidebar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-
   const isDesktop = useMediaQuery("(min-width:900px)");
 
-  // ✅ Desktop can collapse, mobile always expanded
   const effectiveCollapsed = isDesktop ? isCollapsed : false;
   const effectiveWidth = effectiveCollapsed ? collapsedWidth : drawerWidth;
 
@@ -54,9 +52,6 @@ export default function Sidebar({
     { label: "Reports", path: "/reports", icon: <AssessmentOutlinedIcon /> },
   ];
 
-  // -------------------------------
-  // DRAWER CONTENT
-  // -------------------------------
   const drawerContent = (
     <Box
       sx={{
@@ -69,20 +64,17 @@ export default function Sidebar({
         pt: isDesktop ? 2 : "74px",
       }}
     >
-      {/* LOGO + COLLAPSE (DESKTOP ONLY) */}
+      {/* LOGO ROW */}
       {isDesktop && (
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: effectiveCollapsed ? "center" : "space-between",
-            mb: 3,
+            mb: 2,
           }}
         >
-          <Box
-            sx={{ cursor: "pointer" }}
-            onClick={() => navigate("/dashboard")}
-          >
+          <Box sx={{ cursor: "pointer" }} onClick={() => navigate("/dashboard")}>
             <img
               src={
                 effectiveCollapsed
@@ -97,13 +89,9 @@ export default function Sidebar({
             />
           </Box>
 
-          {!effectiveCollapsed ? (
+          {!effectiveCollapsed && (
             <IconButton onClick={() => setIsCollapsed(true)}>
               <MenuIcon />
-            </IconButton>
-          ) : (
-            <IconButton onClick={() => setIsCollapsed(false)}>
-              <ChevronLeftIcon sx={{ transform: "rotate(180deg)" }} />
             </IconButton>
           )}
         </Box>
@@ -111,12 +99,26 @@ export default function Sidebar({
 
       <Divider />
 
-      {/* MENU — ALWAYS RENDER */}
+      {/* 🔽 RESTORED EXPAND BUTTON (COLLAPSED ONLY) */}
+      {isDesktop && effectiveCollapsed && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            py: 1.5,
+          }}
+        >
+          <IconButton onClick={() => setIsCollapsed(false)}>
+            <ChevronLeftIcon sx={{ transform: "rotate(180deg)" }} />
+          </IconButton>
+        </Box>
+      )}
+
+      {/* MENU */}
       <List sx={{ mt: 1 }}>
         {MenuItems.map((item, i) => {
           const active = location.pathname === item.path;
 
-          // COLLAPSED (DESKTOP ONLY)
           if (effectiveCollapsed) {
             return (
               <Tooltip key={i} title={item.label} placement="right">
@@ -143,13 +145,12 @@ export default function Sidebar({
             );
           }
 
-          // EXPANDED (DESKTOP + MOBILE)
           return (
             <ListItemButton
               key={i}
               onClick={() => {
                 navigate(item.path);
-                if (!isDesktop) handleDrawerToggle(); // ✅ auto close on mobile
+                if (!isDesktop) handleDrawerToggle();
               }}
               sx={{
                 mb: 1,
@@ -185,12 +186,8 @@ export default function Sidebar({
     </Box>
   );
 
-  // -------------------------------
-  // RETURN DRAWERS
-  // -------------------------------
   return (
     <>
-      {/* MOBILE / TABLET */}
       {!isDesktop && (
         <Drawer
           variant="temporary"
@@ -208,7 +205,6 @@ export default function Sidebar({
         </Drawer>
       )}
 
-      {/* DESKTOP */}
       {isDesktop && (
         <Drawer
           variant="permanent"

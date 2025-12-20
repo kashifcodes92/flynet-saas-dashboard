@@ -119,6 +119,14 @@ export default function Packages() {
             <PackageCard
               data={pkg}
               onToggle={() => toggleStatus(pkg.id)}
+              onEdit={() =>
+                navigate("/package-subscription", {
+                  state: {
+                    mode: "edit",
+                    package: pkg,
+                  },
+                })
+              }
             />
           </Grid>
         ))}
@@ -128,7 +136,7 @@ export default function Packages() {
 }
 
 /* ---------- CARD ---------- */
-function PackageCard({ data, onToggle }) {
+function PackageCard({ data, onToggle, onEdit }) {
   const { title, price, cameras, users, description, active } = data;
 
   return (
@@ -167,9 +175,10 @@ function PackageCard({ data, onToggle }) {
           />
 
           <Box sx={{ ml: "auto" }}>
-            <IconButton size="small">
+            <IconButton size="small" onClick={onEdit}>
               <EditIcon fontSize="small" />
             </IconButton>
+
             <IconButton size="small">
               <DeleteIcon fontSize="small" />
             </IconButton>
